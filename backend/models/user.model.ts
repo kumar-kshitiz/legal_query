@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export type UserRole = 'Client' | 'Admin';
+// export type UserRole = 'Client' | 'Admin';
 
 export interface IUser extends Document {
   fullName: string;
@@ -44,4 +44,4 @@ const UserSchema: Schema = new Schema<IUser>(
   }
 );
 
-export const UserModel = mongoose.model<IUser>('User', UserSchema);
+export const User = mongoose.model<IUser>('User', UserSchema);
