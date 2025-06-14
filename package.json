@@ -1,0 +1,21 @@
+{
+  "name": "legal_query",
+  "version": "1.0.0",
+  "description": "Legal resolution website",
+  "homepage": "https://github.com/promt-l/legal_query#readme",
+  "bugs": {
+    "url": "https://github.com/promt-l/legal_query/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/promt-l/legal_query.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "npx concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
+  }
+}

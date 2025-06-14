@@ -1,6 +1,6 @@
 import express from 'express';  
-import { signin } from '../controllers/signin.controller';
-import { signup } from '../controllers/signup.controller';
+import { signin } from '../controllers/login/signin.controller';
+import { signup } from '../controllers/login/signup.controller';
 import { validateSignup } from '../middlewares/validateSignup';
 import { validateSignin } from '../middlewares/validateSignin';
 

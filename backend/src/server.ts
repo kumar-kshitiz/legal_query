@@ -1,7 +1,9 @@
 import express, { Application } from 'express';
 import mongoose from 'mongoose';
+import path from 'path';
 // import dotenv from 'dotenv';
 import authRoutes from '../routes/auth.route';
+import queryRoutes from '../routes/query.route'
 
 mongoose.connect('mongodb://127.0.0.1:27017/legalize')
   .then(() => console.log('Database connected!'))
@@ -17,7 +19,9 @@ app.get('/',(req,res)=>{
 });
 
 app.use('/auth',authRoutes);
+app.use('/query',queryRoutes);
+
 
 app.listen(3000,()=>{
-    console.log("Server is running on 3001");
+    console.log("Server is running on 3000");
 });
