@@ -1,9 +1,10 @@
 import express, { Application } from 'express';
 import mongoose from 'mongoose';
 import path from 'path';
-// import dotenv from 'dotenv';
 import authRoutes from '../routes/auth.route';
 import queryRoutes from '../routes/query.route'
+import dotenv from 'dotenv';
+dotenv.config();
 
 mongoose.connect('mongodb://127.0.0.1:27017/legalize')
   .then(() => console.log('Database connected!'))
