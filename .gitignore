@@ -44,3 +44,4 @@ coverage/
 *.lcov
 
 
+"backend/.env" 

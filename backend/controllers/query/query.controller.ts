@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { Query } from "../../models/query.model";
 
-// Express Request interface to include 'file' property
+// Extend Express Request interface to include 'file' property
 declare global {
   namespace Express {
     interface Request {
@@ -25,14 +25,9 @@ const postQuery = async (req: Request, res: Response): Promise<void> => {
       tags,
     } = req.body;
 
-    if (!fullName || !email || !phone || !subject || !question || !location) {
-      res.status(400).send("Incomplete Credentials");
-      return;
-    }
-
     const file = req.file;
 
-    const metadata = file
+    const documentMetadata = file
       ? {
           filename: file.originalname,
           url: `${req.protocol}://${req.get("host")}/uploads/${file.filename}`,
@@ -42,25 +37,29 @@ const postQuery = async (req: Request, res: Response): Promise<void> => {
         }
       : undefined;
 
-    const query = new Query({
+    const queryData = {
       fullName,
       email,
       phone,
       subject,
       question,
       location,
-      document: metadata,
       issueCategory,
       urgencyLevel,
       status,
       tags,
-    });
+      document: documentMetadata,
+    };
 
+    const query = new Query(queryData);
     await query.save();
 
-    res.status(201).json({ message: "Query submitted", query });
-  } catch (err) {
-    console.error(err);
+    res.status(201).json({
+      message: "Query submitted",
+      query,
+    });
+  } catch (error) {
+    console.error("Error while saving query:", error);
     res.status(500).send("Server error");
   }
 };
