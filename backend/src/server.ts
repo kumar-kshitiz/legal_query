@@ -4,6 +4,11 @@ import cors from "cors";
 import path from 'path';
 import authRoutes from '../routes/auth.route';
 import queryRoutes from '../routes/query.route'
+import articleRoutes from '../routes/article.route';
+import faqRoutes from '../routes/faq.route';
+import mediaRoutes from '../routes/media.route';
+import pageRoutes from '../routes/page.route';
+import aboutRoutes from "../routes/about.route";
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -28,6 +33,12 @@ app.get('/',(req,res)=>{
 
 app.use('/auth',authRoutes);
 app.use('/api',queryRoutes);
+app.use('/api/articles', articleRoutes);
+app.use('/api/faqs', faqRoutes);
+app.use('/api/media', mediaRoutes);
+app.use('/api/pages', pageRoutes);
+app.use("/api/abouts", aboutRoutes);
+
 
 app.listen(3000,()=>{
     console.log("Server is running on 3000");
