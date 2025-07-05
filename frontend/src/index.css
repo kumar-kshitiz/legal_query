@@ -1,1 +1,19 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+:root {
+  --legal-background: 
+    radial-gradient(
+      ellipse 140% 40% at 85% 17%,
+      #EDAD44 0%,
+      rgba(237, 173, 68, 0.2) 30%,
+      transparent 50%
+    ),
+    linear-gradient(to bottom, #20A39E, #0A1632, #33405B);
+}
+
+.bg-legal {
+  background-image: var(--legal-background);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
