@@ -1,18 +1,22 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-// export type UserRole = 'Client' | 'Admin';
+export type UserRole = 'Client' | 'Admin';
+export type UserStatus = 'active' | 'inactive' | 'suspended';
 
 export interface IUser extends Document {
   fullName: string;
   email: string;
   phone: string;
-//   role: UserRole;
-  password: string; 
+  password: string;
+  role: UserRole;
+  status: UserStatus;
+  queriesCount: number;
+  lastActive: Date;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const UserSchema: Schema = new Schema<IUser>(
+const UserSchema: Schema<IUser> = new Schema<IUser>(
   {
     fullName: {
       type: String,
@@ -29,14 +33,27 @@ const UserSchema: Schema = new Schema<IUser>(
       type: String,
       required: true,
     },
-    // role: {
-    //   type: String,
-    //   enum: ['Client', 'Admin'],
-    //   default: 'Client',
-    // },
     password: {
       type: String,
       required: true,  
+    },
+    role: {
+      type: String,
+      enum: ['Client', 'Admin'],
+      default: 'Client',
+    },
+    status: {
+      type: String,
+      enum: ['active', 'inactive', 'suspended'],
+      default: 'active',
+    },
+    queriesCount: {
+      type: Number,
+      default: 0,
+    },
+    lastActive: {
+      type: Date,
+      default: Date.now,
     },
   },
   {

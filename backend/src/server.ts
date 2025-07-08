@@ -9,7 +9,7 @@ import faqRoutes from '../routes/faq.route';
 import mediaRoutes from '../routes/media.route';
 import pageRoutes from '../routes/page.route';
 import aboutRoutes from "../routes/about.route";
-import adminRoutes from '../routes/admin.route';
+import adminRoutes from '../routes/user.route';
 // import adminRoutes from ""
 import dotenv from 'dotenv';
 dotenv.config();
@@ -41,6 +41,8 @@ app.use('/api/faqs', faqRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/pages', pageRoutes);
 app.use("/api/abouts", aboutRoutes);
+app.use("/api/user", adminRoutes);
+
 
 
 app.listen(3000,()=>{
