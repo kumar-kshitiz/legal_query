@@ -1,17 +1,22 @@
 import { Request, Response, NextFunction } from "express";
 
-// Extend Express Request interface to include 'role'
+
 declare global {
   namespace Express {
     interface Request {
-      role?: string;
+      user?: {
+        id: string;
+        role: 'admin' | 'user';
+        email:string;
+      };
     }
   }
 }
 
+
 const adminonly=(req:Request,res:Response,next: NextFunction)=>{
     try{
-     if(req.role=='admin'){
+     if(req.user.role=='admin'){
         next();
      }
      else{
