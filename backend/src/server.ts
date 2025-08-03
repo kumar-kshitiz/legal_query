@@ -2,6 +2,7 @@ import express, { Application } from 'express';
 import mongoose from 'mongoose';
 import cors from "cors";
 import path from 'path';
+import { verifyToken } from '../middlewares/verifytoken';
 import authRoutes from '../routes/auth.route';
 import queryRoutes from '../routes/query.route'
 import articleRoutes from '../routes/article.route';
@@ -35,7 +36,7 @@ app.get('/',(req,res)=>{
 
 app.use('/auth',authRoutes);
 app.use('/queries',adminRoutes);
-app.use('/api',queryRoutes);
+app.use('/api',verifyToken,queryRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/faqs', faqRoutes);
 app.use('/api/media', mediaRoutes);
