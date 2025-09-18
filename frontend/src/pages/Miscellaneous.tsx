@@ -1,0 +1,134 @@
+import React, { useState } from "react";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { Button } from '../components/ui/Button';
+import { useNavigate } from "react-router-dom";
+
+export default function StartupCompliancePage() {
+  const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  const navigate = useNavigate();
+
+  const handleExploreServices = () => {
+    navigate("/", { state: { scrollTo: "assistance" } });
+  };
+
+  const scrollToMiscellaneous = () => {
+    const section = document.getElementById('About_Miscellaneous');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const faqs = [
+    {
+      q: "What types of legal issues fall under “Miscellaneous”?",
+      a: "Anything that doesn’t clearly fall into civil, criminal, family, or business law. These include:- Affidavits- Notarisation- RTI filings- Changing name/address in documents- Complaints against government officers- Character certificates- Indemnity bonds- Power of attorney",
+    },
+    {
+      q: "What is an affidavit and when do I need one?",
+      a: "An affidavit is a written statement of facts that you swear to be true under oath, often used as legal proof in court or official matters. You typically need one when verifying facts for legal proceedings, property disputes, or official documentation where trust and authenticity are essential.",
+    },
+    {
+      q: "How do I get a document notarised?",
+      a: "To get a document notarized, take the unsigned document and a valid photo ID to a licensed notary public.They’ll verify your identity, witness your signature, and stamp/seal it to make it legally valid.",
+    },
+    {
+      q: "What is a Power of Attorney (PoA)?",
+      a: "A Power of Attorney (PoA) is a legal document that lets you authorize someone you trust to act on your behalf.It’s often used for managing finances, property, or healthcare decisions when you can’t do so yourself.",
+    },
+    {
+      q: "How do I report a cybercrime or online scam?",
+      a: "You can report a cybercrime or online scam by visiting the National Cyber Crime Reporting Portal and filing a complaint with all details and evidence. For urgent cases, you can also call the cybercrime helpline 1930 or visit your nearest cyber police station.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-legal text-white">
+      <Navbar />
+      <div className="pt-[60px]" />
+
+      {/* Hero Section */}
+      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        {/* Left Side - Text */}
+        <div className="text-center lg:text-left">
+          <h1 className="text-[#242F46] text-4xl sm:text-5xl lg:text-[80px] font-bold mb-6 leading-tight whitespace-nowrap font-['Segoe_UI']">
+            Miscellaneous <br />Legal Concerns 
+          </h1>
+          <p className="text-[#5A6F81] mb-10 text-base sm:text-lg md:text-[22px] whitespace-nowrap font-['Kumbh-Sans']">
+            Starting up is exciting—but legal compliance can be confusing.
+            <br className="hidden sm:block" />
+            We're here to simplify the legal side of your startup journey.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
+            <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToMiscellaneous}>
+              Learn More
+            </Button>
+            <Button variant="Explore" className="px-6 py-2 text-sm sm:text-base" onClick={handleExploreServices}>
+              Explore Services
+            </Button>
+          </div>
+        </div>
+
+        {/* Right Side - Image */}
+        <div className="flex justify-center lg:justify-start">
+          <img
+            src="judge.png"
+            alt="Startup Compliance Illustration"
+            className="max-w-[280px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[650px] xl:max-w-[750px] w-full h-auto lg:ml-10 xl:ml-25 -mt-10"
+          />
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Poppins']">
+        <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-6 md:p-10">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white">
+            FAQs
+          </h2>
+
+          <div className="divide-y divide-[#D3D3D3]">
+            {faqs.map((faq, idx) => (
+              <div key={idx} className="py-4">
+                {/* Question */}
+                <button
+                  onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
+                  className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg"
+                >
+                  <span>
+                    {idx + 1}. {faq.q}
+                  </span>
+                  <span className="ml-4">
+                    {openFAQ === idx ? "▲" : "▼"}
+                  </span>
+                </button>
+
+                {/* Answer */}
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    openFAQ === idx ? "max-h-40 mt-2" : "max-h-0"
+                  }`}
+                >
+                  <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed">
+                    {faq.a}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Info Section */}
+      <section id="About_Miscellaneous" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
+        <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
+          <p>
+            Not all legal concerns fit into clearly defined categories, but that doesn’t make them any less important. This section is meant to cover those areas of law and legal processes that fall outside the scope of the main categories listed on the platform. Whether your issue relates to documentation like affidavits, notary, or indemnity bonds, RTI filings, name or address corrections in official records, complaints against public authorities, or any other legal formality that doesn’t come under startups, civil matters, or disputes — this is the space to ask.<br></br>
+            Users can describe their issue in simple terms, and we’ll help identify the legal process involved, guide them on basic steps they can take, and point them in the right direction if further help is needed. The aim is to ensure that no legal doubt goes unanswered, and people have a platform to seek clarity on even the less talked about or procedural aspects of law.
+          </p>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

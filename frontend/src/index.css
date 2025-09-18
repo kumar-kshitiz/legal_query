@@ -3,12 +3,12 @@
 :root {
   --legal-background: 
     radial-gradient(
-      ellipse 140% 40% at 85% 17%,
+      ellipse 140% 40% at 85% 20%,
       #EDAD44 0%,
-      rgba(237, 173, 68, 0.2) 30%,
+      rgba(237, 173, 68, 0.2) 40%,
       transparent 50%
     ),
-    linear-gradient(to bottom, #20A39E, #0A1632, #33405B);
+    linear-gradient(to bottom, #58C3FE, #FFFFFF, #35425D);
 }
 
 .bg-legal {
@@ -16,4 +16,13 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+/* Hide scrollbar for all browsers */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
