@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,96 +8,347 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Filter, Eye, Edit, Trash2, MessageSquare, Download } from "lucide-react";
+import { Search, Download, Eye, Edit, Trash2 } from "lucide-react";
+import {
+  fetchQueries,
+  fetchQuery,
+  updateQuery,
+  deleteQuery,
+  Query,
+  QueryStatus,
+  QueryUrgency,
+} from "@/lib/query.api";
+import { useToast } from "@/components/ui/use-toast";
+
+type DialogMode = "view" | "edit" | null;
 
 const QueryManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedQuery, setSelectedQuery] = useState(null);
+  const [selectedQuery, setSelectedQuery] = useState<Query | null>(null);
+  const [queries, setQueries] = useState<Query[]>([]);
+  const [response, setResponse] = useState<string>("");
+  const [statusEdit, setStatusEdit] = useState<QueryStatus>("pending");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<DialogMode>(null);
+  const [editFields, setEditFields] = useState<Partial<Query>>({});
+  const { toast } = useToast();
 
-  const queries = [
-    {
-      id: 1,
-      user: "John Doe",
-      email: "john@example.com",
-      category: "Startup Legal",
-      subject: "Company Registration Process",
-      status: "pending",
-      priority: "high",
-      date: "2024-01-15",
-      description: "Need help with company registration and compliance requirements for a tech startup."
-    },
-    {
-      id: 2,
-      user: "Jane Smith",
-      email: "jane@example.com",
-      category: "Property Dispute",
-      subject: "Landlord-Tenant Issue",
-      status: "resolved",
-      priority: "medium",
-      date: "2024-01-14",
-      description: "Facing issues with landlord regarding security deposit refund."
-    },
-    {
-      id: 3,
-      user: "Anonymous",
-      email: "anonymous@legal.com",
-      category: "Domestic Violence",
-      subject: "Legal Protection Help",
-      status: "in-progress",
-      priority: "urgent",
-      date: "2024-01-14",
-      description: "Seeking legal protection and guidance for domestic violence case."
-    },
-    {
-      id: 4,
-      user: "Mike Johnson",
-      email: "mike@startup.com",
-      category: "IPR",
-      subject: "Patent Application",
-      status: "pending",
-      priority: "medium",
-      date: "2024-01-13",
-      description: "Need assistance with patent application process for new technology."
-    },
-    {
-      id: 5,
-      user: "Sarah Wilson",
-      email: "sarah@business.com",
-      category: "Contract Law",
-      subject: "Business Agreement Review",
-      status: "resolved",
-      priority: "low",
-      date: "2024-01-13",
-      description: "Need legal review of business partnership agreement."
-    }
-  ];
+  useEffect(() => {
+    fetchQueries()
+      .then(setQueries)
+      .catch(() => toast({ title: "Failed to fetch queries", variant: "destructive" }));
+  }, [toast]);
 
+  // Filtering
   const filteredQueries = queries.filter(query => {
-    const matchesSearch = query.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         query.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         query.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch =
+      (query.fullName?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
+      (query.subject?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
+      (query.issueCategory?.toLowerCase() ?? "").includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || query.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const getStatusColor = (status) => {
+  // Color helpers
+  const getStatusColor = (status: QueryStatus) => {
     switch (status) {
-      case "resolved": return "default";
-      case "in-progress": return "secondary";
-      case "pending": return "destructive";
-      default: return "outline";
+      case "answered":
+      case "resolved":
+        return "default";
+      case "in progress":
+      case "in-progress":
+        return "secondary";
+      case "pending":
+        return "destructive";
+      case "closed":
+        return "outline";
+      default:
+        return "outline";
+    }
+  };
+  const getPriorityColor = (priority: QueryUrgency) => {
+    switch (priority) {
+      case "Critical":
+      case "urgent":
+        return "text-red-600";
+      case "High":
+      case "high":
+        return "text-orange-600";
+      case "Medium":
+      case "medium":
+        return "text-yellow-600";
+      case "Low":
+      case "low":
+        return "text-green-600";
+      default:
+        return "text-gray-600";
     }
   };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case "urgent": return "text-red-600";
-      case "high": return "text-orange-600";
-      case "medium": return "text-yellow-600";
-      case "low": return "text-green-600";
-      default: return "text-gray-600";
+  // Dialog logic
+  const openDialog = async (query: Query, mode: DialogMode) => {
+    const latestQuery = await fetchQuery(query._id);
+    setSelectedQuery(latestQuery);
+    setResponse(latestQuery.answer ?? "");
+    setStatusEdit(latestQuery.status);
+    setDialogMode(mode);
+    if (mode === "edit") {
+      setEditFields({
+        fullName: latestQuery.fullName,
+        email: latestQuery.email,
+        issueCategory: latestQuery.issueCategory,
+        urgencyLevel: latestQuery.urgencyLevel,
+        subject: latestQuery.subject,
+        question: latestQuery.question,
+        tags: latestQuery.tags,
+      });
+    } else {
+      setEditFields({});
     }
+    setDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setDialogOpen(false);
+    setDialogMode(null);
+    setSelectedQuery(null);
+    setEditFields({});
+  };
+
+  // View: allow status and response update (but not other fields)
+  const handleStatusChange = async (newStatus: string) => {
+    if (!selectedQuery) return;
+    setStatusEdit(newStatus as QueryStatus);
+    try {
+      const updated = await updateQuery(selectedQuery._id, { status: newStatus as QueryStatus });
+      setQueries(qs =>
+        qs.map(q => q._id === selectedQuery._id ? updated : q)
+      );
+      toast({ title: "Status updated", variant: "default" });
+    } catch {
+      toast({ title: "Status update failed", variant: "destructive" });
+    }
+  };
+
+  const handleSendResponse = async () => {
+    if (!selectedQuery) return;
+    try {
+      const updated = await updateQuery(selectedQuery._id, { answer: response });
+      setQueries(qs =>
+        qs.map(q => q._id === selectedQuery._id ? updated : q)
+      );
+      toast({ title: "Response sent", variant: "default" });
+      closeDialog();
+    } catch {
+      toast({ title: "Failed to send response", variant: "destructive" });
+    }
+  };
+
+  // Edit: allow full editing of fields, and save all changes
+  const handleEditField = (field: keyof Query, value: any) => {
+    setEditFields(e => ({ ...e, [field]: value }));
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedQuery) return;
+    try {
+      // Only send fields that can be edited
+      const updated = await updateQuery(selectedQuery._id, {
+        ...editFields,
+        status: statusEdit,
+        answer: response,
+      });
+      setQueries(qs =>
+        qs.map(q => q._id === selectedQuery._id ? updated : q)
+      );
+      toast({ title: "Query updated", variant: "default" });
+      closeDialog();
+    } catch {
+      toast({ title: "Update failed", variant: "destructive" });
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this query?")) return;
+    try {
+      await deleteQuery(id);
+      setQueries(qs => qs.filter(q => q._id !== id));
+      toast({ title: "Query deleted", variant: "default" });
+    } catch {
+      toast({ title: "Delete failed", variant: "destructive" });
+    }
+  };
+
+  // Dialog content: view or edit
+  const renderDialogContent = () => {
+    if (!selectedQuery) return null;
+    if (dialogMode === "view") {
+      return (
+        <div className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+            <div>
+              <Label className="text-xs sm:text-sm">User</Label>
+              <p className="text-xs sm:text-sm mt-1">{selectedQuery.fullName}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Email</Label>
+              <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.email}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Category</Label>
+              <p className="text-xs sm:text-sm mt-1">{selectedQuery.issueCategory}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Priority</Label>
+              <p className={`text-xs sm:text-sm mt-1 ${getPriorityColor(selectedQuery.urgencyLevel)}`}>
+                {selectedQuery.urgencyLevel}
+              </p>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Subject</Label>
+            <p className="text-xs sm:text-sm mt-1">{selectedQuery.subject}</p>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Description</Label>
+            <p className="text-xs sm:text-sm mt-1">{selectedQuery.question}</p>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Status</Label>
+            <Select value={statusEdit} onValueChange={handleStatusChange}>
+              <SelectTrigger className="mt-1 h-8 sm:h-9 text-xs sm:text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="in progress">In Progress</SelectItem>
+                <SelectItem value="answered">Answered</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Response</Label>
+            <Textarea
+              placeholder="Type your response here..."
+              value={response}
+              onChange={e => setResponse(e.target.value)}
+              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
+            />
+          </div>
+          <div className="flex flex-col xs:flex-row gap-2 pt-2 sm:pt-4">
+            <Button variant="outline" className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={closeDialog}>Close</Button>
+            <Button className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={handleSendResponse}>Send Response</Button>
+          </div>
+        </div>
+      );
+    } else if (dialogMode === "edit") {
+      return (
+        <div className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+            <div>
+              <Label className="text-xs sm:text-sm">User</Label>
+              <Input
+                type="text"
+                className="text-xs sm:text-sm mt-1"
+                value={editFields.fullName || ""}
+                onChange={e => handleEditField("fullName", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Email</Label>
+              <Input
+                type="email"
+                className="text-xs sm:text-sm mt-1"
+                value={editFields.email || ""}
+                onChange={e => handleEditField("email", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Category</Label>
+              <Input
+                type="text"
+                className="text-xs sm:text-sm mt-1"
+                value={editFields.issueCategory || ""}
+                onChange={e => handleEditField("issueCategory", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Priority</Label>
+              <Select
+                value={editFields.urgencyLevel || ""}
+                onValueChange={v => handleEditField("urgencyLevel", v)}
+              >
+                <SelectTrigger className="mt-1 h-8 text-xs sm:text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Critical">Critical</SelectItem>
+                  <SelectItem value="High">High</SelectItem>
+                  <SelectItem value="Medium">Medium</SelectItem>
+                  <SelectItem value="Low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Subject</Label>
+            <Input
+              type="text"
+              className="text-xs sm:text-sm mt-1"
+              value={editFields.subject || ""}
+              onChange={e => handleEditField("subject", e.target.value)}
+            />
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Description</Label>
+            <Textarea
+              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
+              value={editFields.question || ""}
+              onChange={e => handleEditField("question", e.target.value)}
+            />
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Tags</Label>
+            <Input
+              type="text"
+              className="text-xs sm:text-sm mt-1"
+              value={editFields.tags || ""}
+              onChange={e => handleEditField("tags", e.target.value)}
+            />
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Status</Label>
+            <Select value={statusEdit} onValueChange={v => setStatusEdit(v as QueryStatus)}>
+              <SelectTrigger className="mt-1 h-8 text-xs sm:text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="in progress">In Progress</SelectItem>
+                <SelectItem value="answered">Answered</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs sm:text-sm">Response</Label>
+            <Textarea
+              placeholder="Type your response here..."
+              value={response}
+              onChange={e => setResponse(e.target.value)}
+              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
+            />
+          </div>
+          <div className="flex flex-col xs:flex-row gap-2 pt-2 sm:pt-4">
+            <Button variant="outline" className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={closeDialog}>Cancel</Button>
+            <Button className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={handleSaveEdit}>Save Changes</Button>
+          </div>
+        </div>
+      );
+    }
+    return null;
   };
 
   return (
@@ -106,7 +357,6 @@ const QueryManagement = () => {
         <h1 className="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Query Management</h1>
         <p className="text-xs sm:text-sm lg:text-base text-gray-600 mt-1">Manage and respond to user legal queries</p>
       </div>
-
       {/* Filters and Search */}
       <Card>
         <CardHeader className="pb-2 sm:pb-3 lg:pb-6">
@@ -126,15 +376,16 @@ const QueryManagement = () => {
               </div>
             </div>
             <div className="flex flex-col xs:flex-row gap-2 sm:gap-3 lg:gap-4">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
                 <SelectTrigger className="w-full xs:w-[120px] sm:w-[140px] lg:w-[180px] h-8 sm:h-9 lg:h-10 text-xs sm:text-sm">
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="in-progress">In Progress</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
+                  <SelectItem value="in progress">In Progress</SelectItem>
+                  <SelectItem value="answered">Answered</SelectItem>
+                  <SelectItem value="closed">Closed</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="outline" className="w-full xs:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-2 sm:px-3 lg:px-4">
@@ -145,8 +396,6 @@ const QueryManagement = () => {
           </div>
         </CardContent>
       </Card>
-
-      {/* Queries Table */}
       <Card>
         <CardHeader className="pb-2 sm:pb-3 lg:pb-6">
           <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Legal Queries ({filteredQueries.length})</CardTitle>
@@ -156,113 +405,71 @@ const QueryManagement = () => {
           {/* Mobile Card View */}
           <div className="block lg:hidden space-y-2 sm:space-y-3">
             {filteredQueries.map((query) => (
-              <Card key={query.id} className="p-3 sm:p-4">
+              <Card key={query._id} className="p-3 sm:p-4">
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex justify-between items-start">
                     <div className="min-w-0 flex-1">
-                      <div className="font-medium text-xs sm:text-sm truncate">{query.user}</div>
+                      <div className="font-medium text-xs sm:text-sm truncate">{query.fullName}</div>
                       <div className="text-xs text-gray-600 truncate">{query.email}</div>
                       <div className="text-xs sm:text-sm font-medium mt-1 truncate">{query.subject}</div>
                     </div>
                     <div className="flex gap-1 ml-2">
-                      <Dialog>
+                      <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                         <DialogTrigger asChild>
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             variant="outline"
-                            onClick={() => setSelectedQuery(query)}
+                            onClick={() => openDialog(query, "view")}
                             className="h-7 w-7 sm:h-8 sm:w-8 p-0"
                           >
                             <Eye className="h-3 w-3" />
                           </Button>
                         </DialogTrigger>
+                        <DialogTrigger asChild>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openDialog(query, "edit")}
+                            className="h-7 w-7 sm:h-8 sm:w-8 p-0"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
+                        </DialogTrigger>
                         <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
-                            <DialogTitle className="text-base sm:text-lg">Query Details</DialogTitle>
+                            <DialogTitle className="text-base sm:text-lg">
+                              {dialogMode === "edit" ? "Edit Query" : "Query Details"}
+                            </DialogTitle>
                             <DialogDescription className="text-xs sm:text-sm">
-                              Review and respond to user query
+                              {dialogMode === "edit"
+                                ? "Edit all query fields and save changes."
+                                : "Review and respond to user query"}
                             </DialogDescription>
                           </DialogHeader>
-                          {selectedQuery && (
-                            <div className="space-y-3 sm:space-y-4">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-                                <div>
-                                  <Label className="text-xs sm:text-sm">User</Label>
-                                  <p className="text-xs sm:text-sm mt-1">{selectedQuery.user}</p>
-                                </div>
-                                <div>
-                                  <Label className="text-xs sm:text-sm">Email</Label>
-                                  <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.email}</p>
-                                </div>
-                                <div>
-                                  <Label className="text-xs sm:text-sm">Category</Label>
-                                  <p className="text-xs sm:text-sm mt-1">{selectedQuery.category}</p>
-                                </div>
-                                <div>
-                                  <Label className="text-xs sm:text-sm">Priority</Label>
-                                  <p className={`text-xs sm:text-sm mt-1 ${getPriorityColor(selectedQuery.priority)}`}>
-                                    {selectedQuery.priority}
-                                  </p>
-                                </div>
-                              </div>
-                              <div>
-                                <Label className="text-xs sm:text-sm">Subject</Label>
-                                <p className="text-xs sm:text-sm mt-1">{selectedQuery.subject}</p>
-                              </div>
-                              <div>
-                                <Label className="text-xs sm:text-sm">Description</Label>
-                                <p className="text-xs sm:text-sm mt-1">{selectedQuery.description}</p>
-                              </div>
-                              <div>
-                                <Label className="text-xs sm:text-sm">Status</Label>
-                                <Select defaultValue={selectedQuery.status}>
-                                  <SelectTrigger className="mt-1 h-8 sm:h-9 text-xs sm:text-sm">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="pending">Pending</SelectItem>
-                                    <SelectItem value="in-progress">In Progress</SelectItem>
-                                    <SelectItem value="resolved">Resolved</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div>
-                                <Label className="text-xs sm:text-sm">Response</Label>
-                                <Textarea 
-                                  placeholder="Type your response here..."
-                                  className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
-                                />
-                              </div>
-                              <div className="flex flex-col xs:flex-row gap-2 pt-2 sm:pt-4">
-                                <Button variant="outline" className="flex-1 h-8 sm:h-9 text-xs sm:text-sm">Save Draft</Button>
-                                <Button className="flex-1 h-8 sm:h-9 text-xs sm:text-sm">Send Response</Button>
-                              </div>
-                            </div>
-                          )}
+                          {renderDialogContent()}
                         </DialogContent>
                       </Dialog>
-                      <Button size="sm" variant="outline" className="h-7 w-7 sm:h-8 sm:w-8 p-0">
-                        <Edit className="h-3 w-3" />
+                      <Button size="sm" variant="outline" className="h-7 w-7 sm:h-8 sm:w-8 p-0" onClick={() => handleDelete(query._id)}>
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1 sm:gap-2">
-                    <Badge variant="outline" className="text-xs">{query.category}</Badge>
+                    <Badge variant="outline" className="text-xs">{query.issueCategory}</Badge>
                     <Badge variant={getStatusColor(query.status)} className="text-xs">
                       {query.status}
                     </Badge>
                     <Badge variant="outline" className="text-xs">
-                      <span className={getPriorityColor(query.priority)}>{query.priority}</span>
+                      <span className={getPriorityColor(query.urgencyLevel)}>{query.urgencyLevel}</span>
                     </Badge>
                   </div>
                   <div className="text-xs text-gray-500">
-                    Date: {query.date}
+                    Date: {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
                   </div>
                 </div>
               </Card>
             ))}
           </div>
-
           {/* Desktop Table View */}
           <div className="hidden lg:block">
             <Table>
@@ -279,15 +486,15 @@ const QueryManagement = () => {
               </TableHeader>
               <TableBody>
                 {filteredQueries.map((query) => (
-                  <TableRow key={query.id}>
+                  <TableRow key={query._id}>
                     <TableCell className="py-2 lg:py-4">
                       <div>
-                        <div className="font-medium text-xs lg:text-sm">{query.user}</div>
+                        <div className="font-medium text-xs lg:text-sm">{query.fullName}</div>
                         <div className="text-xs text-gray-600">{query.email}</div>
                       </div>
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">
-                      <Badge variant="outline" className="text-xs">{query.category}</Badge>
+                      <Badge variant="outline" className="text-xs">{query.issueCategory}</Badge>
                     </TableCell>
                     <TableCell className="max-w-xs truncate py-2 lg:py-4 text-xs lg:text-sm">{query.subject}</TableCell>
                     <TableCell className="py-2 lg:py-4">
@@ -296,93 +503,51 @@ const QueryManagement = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">
-                      <span className={`text-xs lg:text-sm font-medium ${getPriorityColor(query.priority)}`}>
-                        {query.priority}
+                      <span className={`text-xs lg:text-sm font-medium ${getPriorityColor(query.urgencyLevel)}`}>
+                        {query.urgencyLevel}
                       </span>
                     </TableCell>
-                    <TableCell className="py-2 lg:py-4 text-xs lg:text-sm">{query.date}</TableCell>
+                    <TableCell className="py-2 lg:py-4 text-xs lg:text-sm">
+                      {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
+                    </TableCell>
                     <TableCell className="py-2 lg:py-4">
                       <div className="flex space-x-1 lg:space-x-2">
-                        <Dialog>
+                        <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                           <DialogTrigger asChild>
-                            <Button 
-                              size="sm" 
+                            <Button
+                              size="sm"
                               variant="outline"
-                              onClick={() => setSelectedQuery(query)}
+                              onClick={() => openDialog(query, "view")}
                               className="h-7 w-7 lg:h-8 lg:w-8 p-0"
                             >
                               <Eye className="h-3 w-3 lg:h-4 lg:w-4" />
                             </Button>
                           </DialogTrigger>
+                          <DialogTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openDialog(query, "edit")}
+                              className="h-7 w-7 lg:h-8 lg:w-8 p-0"
+                            >
+                              <Edit className="h-3 w-3 lg:h-4 lg:w-4" />
+                            </Button>
+                          </DialogTrigger>
                           <DialogContent className="max-w-md lg:max-w-2xl">
                             <DialogHeader>
-                              <DialogTitle>Query Details</DialogTitle>
+                              <DialogTitle>
+                                {dialogMode === "edit" ? "Edit Query" : "Query Details"}
+                              </DialogTitle>
                               <DialogDescription>
-                                Review and respond to user query
+                                {dialogMode === "edit"
+                                  ? "Edit all query fields and save changes."
+                                  : "Review and respond to user query"}
                               </DialogDescription>
                             </DialogHeader>
-                            {selectedQuery && (
-                              <div className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                    <Label>User</Label>
-                                    <p className="text-sm">{selectedQuery.user}</p>
-                                  </div>
-                                  <div>
-                                    <Label>Email</Label>
-                                    <p className="text-sm">{selectedQuery.email}</p>
-                                  </div>
-                                  <div>
-                                    <Label>Category</Label>
-                                    <p className="text-sm">{selectedQuery.category}</p>
-                                  </div>
-                                  <div>
-                                    <Label>Priority</Label>
-                                    <p className={`text-sm ${getPriorityColor(selectedQuery.priority)}`}>
-                                      {selectedQuery.priority}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label>Subject</Label>
-                                  <p className="text-sm">{selectedQuery.subject}</p>
-                                </div>
-                                <div>
-                                  <Label>Description</Label>
-                                  <p className="text-sm">{selectedQuery.description}</p>
-                                </div>
-                                <div>
-                                  <Label>Status</Label>
-                                  <Select defaultValue={selectedQuery.status}>
-                                    <SelectTrigger>
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="pending">Pending</SelectItem>
-                                      <SelectItem value="in-progress">In Progress</SelectItem>
-                                      <SelectItem value="resolved">Resolved</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                <div>
-                                  <Label>Response</Label>
-                                  <Textarea 
-                                    placeholder="Type your response here..."
-                                    className="min-h-[100px]"
-                                  />
-                                </div>
-                                <div className="flex justify-end space-x-2">
-                                  <Button variant="outline">Save Draft</Button>
-                                  <Button>Send Response</Button>
-                                </div>
-                              </div>
-                            )}
+                            {renderDialogContent()}
                           </DialogContent>
                         </Dialog>
-                        <Button size="sm" variant="outline" className="h-7 w-7 lg:h-8 lg:w-8 p-0">
-                          <Edit className="h-3 w-3 lg:h-4 lg:w-4" />
-                        </Button>
-                        <Button size="sm" variant="outline" className="h-7 w-7 lg:h-8 lg:w-8 p-0">
+                        <Button size="sm" variant="outline" onClick={() => handleDelete(query._id)} className="h-7 w-7 lg:h-8 lg:w-8 p-0">
                           <Trash2 className="h-3 w-3 lg:h-4 lg:w-4" />
                         </Button>
                       </div>

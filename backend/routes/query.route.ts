@@ -1,13 +1,20 @@
-import express from 'express';  
-import { postQuery  } from '../controllers/query/query.controller';
-import { getQueries } from '../controllers/query/getqueries.controller';
-import { verifyToken } from '../middlewares/verifytoken';
-import { upload } from '../middlewares/upload';
-import nullChecks from '../middlewares/verifyquery';
+import { Router } from "express";
+import {
+  getQueries,
+  getQuery,
+  createQuery,
+  updateQuery,
+  answerQuery,
+  deleteQuery,
+} from "../controllers/query/query.controller";
 
-const router=express.Router();
+const router = Router();
 
-router.post("/queries",nullChecks,upload.single("document"),postQuery);
-router.get("/admin/queries",getQueries);
+router.get("/", getQueries);
+router.get("/:id", getQuery);
+router.post("/", createQuery);
+router.put("/:id", updateQuery);
+router.post("/:id/answer", answerQuery);
+router.delete("/:id", deleteQuery);
 
 export default router;
