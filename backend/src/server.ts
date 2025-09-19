@@ -1,3 +1,4 @@
+
 import express, { Application } from 'express';
 import mongoose from 'mongoose';
 import cors from "cors";
@@ -15,23 +16,16 @@ import queryRouter from "../routes/query.route";
 import dotenv from 'dotenv';
 dotenv.config();
 
-mongoose.connect('mongodb://127.0.0.1:27017/legalize')
-  .then(() => console.log('Database connected!'))
-  .catch((err) => console.log('MongoDB Error: ', err));
+import http from 'http'
+import {setupChatSocket} from '../ws/socketsetup'
+import app from './app'
 
-const app: Application = express();
+const server=http.createServer(app);
 
-app.use(cors({
-  origin: ["http://localhost:8080"],
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
-}));
+setupChatSocket(server);
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.get('/',(req,res)=>{
-    res.json({message:'Working'});
+server.listen(3000,()=>{
+    console.log("Server is running on 3000");
 });
 
 app.use('/auth',authRoutes);
@@ -47,3 +41,4 @@ app.use("/api/queries", queryRouter);
 app.listen(3000,()=>{
     console.log("Server is running on 3000");
 });
+
