@@ -7,6 +7,15 @@ export interface AuthRequest extends Request {
   user?: any;
 }
 
+export const verifyjwtToken = (token: string): string | jwt.JwtPayload | null => {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    return decoded;
+  } catch (err) {
+    return null;
+  }
+}
+
 export const verifyToken = (
   req: AuthRequest,
   res: Response,
@@ -21,7 +30,7 @@ export const verifyToken = (
   const token = authHeader.split(" ")[1];
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded=verifyjwtToken(token);
     req.user = decoded;
     next();
   } catch (err) {
