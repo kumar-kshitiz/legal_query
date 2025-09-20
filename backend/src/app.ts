@@ -36,7 +36,7 @@ app.get('/',(req,res)=>{
 
 app.use('/auth',authRoutes);
 app.use('/queries',adminRoutes);
-app.use('/api',verifyToken,queryRoutes);
+app.use('/api/queries',queryRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/faqs', faqRoutes);
 app.use('/api/media', mediaRoutes);
