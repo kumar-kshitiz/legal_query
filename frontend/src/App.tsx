@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ScrollToTop from './components/ScrollToTop';
-import DisclaimerModal from './components/DisclaimerModal';
+import Disclaimer from './pages/DisclaimerPage';
 import LegalSolutionsPage from './pages/LegalSolutionsPage';
 import LegalQueryPage from './pages/LegalQueryPage';
 import StartupCompliance from './pages/StartupCompliance';
@@ -15,21 +15,19 @@ function App() {
   const [accepted, setAccepted] = useState(false);
 
   useEffect(() => {
-    // Check localStorage on page load
     const isAccepted = localStorage.getItem('disclaimerAccepted');
-    if (isAccepted === 'true') {
-      setAccepted(true);
-    }
+    if (isAccepted === 'true') setAccepted(true);
   }, []);
 
   const handleAccept = () => {
     setAccepted(true);
-    localStorage.setItem('disclaimerAccepted', 'true'); // Save flag
+    localStorage.setItem('disclaimerAccepted', 'true');
   };
 
   return (
     <Router>
       <ScrollToTop />
+
       <Routes>
         <Route path="/" element={<LegalSolutionsPage />} />
         <Route path="/ask-query" element={<LegalQueryPage />} />
@@ -39,10 +37,10 @@ function App() {
         <Route path="/dispute" element={<Disputeresolution />} />
         <Route path="/initiatives" element={<Govinitiatives />} />
         <Route path="/miscellaneous" element={<Miscellaneous />} />
+        <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
       </Routes>
 
-      {/* Disclaimer overlays on top of the page */}
-      {!accepted && <DisclaimerModal onAccept={handleAccept} />}
+      {!accepted && <Disclaimer isModal={true} onAccept={handleAccept} />}
     </Router>
   );
 }
