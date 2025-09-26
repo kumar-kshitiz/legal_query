@@ -59,32 +59,41 @@ export default function LegalQueryPage() {
       <div className="pt-[80px]" />
 
       {/* Hero Section */}
-      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center -translate-y-20">
-        <div>
-          <h1 className="text-[#242F46] text-4xl lg:text-[80px] font-bold mb-10 leading-tight text-center lg:text-left whitespace-nowrap font-['Segoe_UI']">
+      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center lg:-translate-y-16">
+        {/* Text */}
+        <div className="flex flex-col items-center lg:items-start text-center lg:text-left mx-auto lg:mx-0">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-normal lg:whitespace-nowrap">
             Need Legal Guidance?
           </h1>
-          <p className="text-[#5A6F81] mb-10 text-sm sm:text-[22px] text-center lg:text-left font-['Kumbh-Sans'] whitespace-nowrap">
-            Legal doubts shouldn't keep you up at night. Tell us your concern, and <br></br>we'll help you make informed, empowered decisions — quickly and <br></br>confidentially.
+          <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-6 sm:mb-8 font-['Kumbh-Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
+            Legal doubts shouldn't keep you up at night. Tell us your concern, and 
+            <span className="hidden lg:inline"><br /></span>
+            we'll help you make informed, empowered decisions — quickly and 
+            <span className="hidden lg:inline"><br /></span>
+            confidentially.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
-            <Button variant="LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToQuery}>
+          <div className="flex flex-row justify-center lg:justify-start gap-3 sm:gap-4">
+            <Button variant="LearnMore" className="px-10 sm:px-12 py-2 text-sm sm:text-base" onClick={scrollToQuery}>
               Learn More
             </Button>
             <Button variant="Explore" className="px-6 py-2 text-sm sm:text-base" onClick={handleExploreServices}>
               Explore Services
             </Button>
           </div>
+
         </div>
-        <div className="flex justify-center lg:justify-end translate-y-20 lg:translate-x-6">
+
+        {/* Image */}
+        <div className="flex justify-center lg:justify-end mx-auto lg:mx-0 mt-6 sm:mt-0 lg:translate-x-2 lg:translate-y-20">
           <img
             src="Query.png"
             alt="Legal Query Illustration"
-            className="w-[75%] md:w-[80%] lg:w-[70%] xl:w-[65%]"
+            className="w-[70%] sm:w-[80%] lg:w-[70%] xl:w-[65%]"
           />
         </div>
       </section>
 
+      
       {/* Form Section */}
       <section id="About_Query" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 -translate-y-10">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-10 items-start justify-center">

@@ -35,11 +35,13 @@ export default function AboutPage() {
       <Navbar />
       <div className="w-[90%] max-w-7xl mx-auto">
       <section className="max-w-7xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-6xl font-bold mb-12">ABOUT THIS WEBSITE</h1>
+        <h1 className="text-3xl sm:text-6xl font-bold mb-12">ABOUT THIS WEBSITE</h1>
+
 
         {/* Development Team */}
         <div className="mb-16 bg-gradient-to-r from-[#2075A3] to-[#0C2C3D] rounded-xl p-8">
-          <h2 className="text-4xl font-semibold mb-8">Development Team</h2>
+         <h2 className="text-2xl sm:text-5xl font-semibold mb-8">Development Team</h2>
+
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 justify-center">
             {developmentTeam.map((member, index) => (
               <div key={index} className="flex flex-col items-center gap-2">
@@ -61,7 +63,7 @@ export default function AboutPage() {
 
         {/* Legal Team */}
         <div className="mb-16 bg-gradient-to-r from-[#20A36F] to-[#0C3D38] rounded-xl p-8">
-          <h2 className="text-4xl font-semibold mb-8">Legal Team</h2>
+          <h2 className="text-2xl sm:text-5xl font-semibold mb-8">Legal Team</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 justify-center">
             {legalTeam.map((member, index) => (
               <div key={index} className="flex flex-col items-center gap-2">

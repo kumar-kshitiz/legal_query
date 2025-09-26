@@ -68,7 +68,7 @@ export default function GovinitiativesPage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         {/* Left Side - Text */}
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-4xl sm:text-5xl lg:text-[80px] font-bold mb-6 leading-tight whitespace-nowrap font-['Segoe_UI']">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px]  font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
             Government <br /> Schemes & Legal <br />  Initiatives
           </h1>
           <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">

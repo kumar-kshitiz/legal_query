@@ -59,28 +59,41 @@ export default function CivilDisputePage() {
 
       {/* Hero Section */}
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-10">
-        <div className="text-center lg:text-left max-w-xl">
-          <h1 className="text-[#242F46] text-4xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe_UI'] whitespace-nowrap">
-            Your Rights in Civil <br/> Disputes Start Here
+        {/* Text Content */}
+        <div className="text-center lg:text-left max-w-xl mx-auto lg:mx-0">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-normal lg:whitespace-nowrap">
+            Your Rights in Civil <br className="hidden lg:block" /> Disputes Start Here
           </h1>
-          <p className="text-[#5A6F81] mb-10 text-base sm:text-lg md:text-[22px] font-['Kumbh-Sans'] whitespace-nowrap">
-            Not all legal problems are corporate. Get clarity on personal conflicts <br/> like property, harassment, or family disputes.
+
+          <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-10 font-['Kumbh-Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
+            Not all legal problems are corporate. Get clarity on personal conflicts 
+            <br className="hidden lg:block" /> like property, harassment, or family disputes.
           </p>
+
           <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
-            <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToCivil}>
+            <Button
+              variant="Sec_LearnMore"
+              className="px-12 py-2 text-sm sm:text-base"
+              onClick={scrollToCivil}
+            >
               Learn More
             </Button>
-            <Button variant="Explore" className="px-6 py-2 text-sm sm:text-base" onClick={handleExploreServices}>
+            <Button
+              variant="Explore"
+              className="px-6 py-2 text-sm sm:text-base"
+              onClick={handleExploreServices}
+            >
               Explore Services
             </Button>
           </div>
         </div>
 
+        {/* Image */}
         <div className="flex justify-center lg:justify-start">
           <img
             src="pana.png"
             alt="Legal solutions illustration"
-            className="max-w-[280px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[650px] xl:max-w-[750px] w-full h-auto lg:ml-20 xl-ml-35 -mt-15"
+            className="max-w-[280px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[650px] xl:max-w-[750px] w-full h-auto lg:ml-20 xl:ml-30 lg:-mt-15"
           />
         </div>
       </section>

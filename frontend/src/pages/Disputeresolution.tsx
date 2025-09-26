@@ -60,12 +60,15 @@ export default function DisputeResolutionPage() {
       {/* Hero Section */}
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-10">
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-4xl sm:text-5xl lg:text-[80px] font-bold mb-4 leading-tight font-['Segoe_UI'] whitespace-nowrap">
-            Facing a Legal <br/> Conflict?
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-normal lg:whitespace-nowrap">
+            Facing a Legal <br className="hidden lg:block" /> Conflict?
           </h1>
-          <p className="text-[#5A6F81] mb-12 text-base sm:text-lg md:text-[22px] font-['Kumbh-Sans'] whitespace-nowrap">
-            Get clarity on your legal conflicts. From property disputes to <br/> workplace issues — we’ll guide you toward the right resolution path.
+
+          <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-10 font-['Kumbh-Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
+            Get clarity on your legal conflicts. From property disputes to 
+            <br className="hidden lg:block" /> workplace issues — we’ll guide you toward the right resolution path.
           </p>
+          
           <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
             <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToDispute}>
               Learn More

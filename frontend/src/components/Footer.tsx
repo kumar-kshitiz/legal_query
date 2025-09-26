@@ -28,7 +28,7 @@ export default function Footer() {
 
         {/* Top Section */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-center md:text-left text-sm md:text-base max-w-md whitespace-nowrap">
+          <p className="text-center md:text-left text-sm md:text-base whitespace-mormal">
             Bringing legal clarity to everyone through accessible, professional legal guidance…..
           </p>
           <div className="flex gap-6">

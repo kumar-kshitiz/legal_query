@@ -51,10 +51,13 @@ export default function StartupCompliancePage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         {/* Left Side - Text */}
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-4xl sm:text-5xl lg:text-[80px] font-bold mb-6 leading-tight whitespace-nowrap font-['Segoe_UI']">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px]  font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
             Miscellaneous <br />Legal Concerns 
           </h1>
-          <p className="text-[#5A6F81] mb-10 text-base sm:text-lg md:text-[22px] whitespace-nowrap font-['Kumbh-Sans']">
+          <p className="text-[#5A6F81]
+             text-sm sm:text-base md:text-lg lg:text-[22px]
+             mb-10 font-['Kumbh-Sans'] leading-relaxed
+             whitespace-normal lg:whitespace-nowrap md:whitespace-nowrap">
             Starting up is exciting—but legal compliance can be confusing.
             <br className="hidden sm:block" />
             We're here to simplify the legal side of your startup journey.
