@@ -11,6 +11,7 @@ import mediaRoutes from '../routes/media.route';
 import pageRoutes from '../routes/page.route';
 import aboutRoutes from "../routes/about.route";
 import adminRoutes from '../routes/user.route';
+import analyticsRoutes from "../routes/analytics.routes";
 // import adminRoutes from ""
 import dotenv from 'dotenv';
 dotenv.config();
@@ -42,6 +43,8 @@ app.use('/api/faqs', faqRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/pages', pageRoutes);
 app.use("/api/abouts", aboutRoutes);
+app.use("/api/analytics", analyticsRoutes);
+
 app.use("/api/user", adminRoutes);
 
 export default app;
