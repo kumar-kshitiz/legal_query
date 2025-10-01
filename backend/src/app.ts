@@ -1,8 +1,6 @@
 import express, { Application } from 'express';
 import mongoose from 'mongoose';
 import cors from "cors";
-import path from 'path';
-import { verifyToken } from '../middlewares/verifytoken';
 import authRoutes from '../routes/auth.route';
 import queryRoutes from '../routes/query.route'
 import articleRoutes from '../routes/article.route';
@@ -16,13 +14,16 @@ import homeContentRoutes from "../routes/home.route";
 import assistanceControllerRoutes from "../routes/assistance.route";
 import contactUsRoutes from "../routes/contact.route";
 
-// import adminRoutes from ""
 import dotenv from 'dotenv';
 dotenv.config();
 
 mongoose.connect('mongodb://127.0.0.1:27017/legalize')
   .then(() => console.log('Database connected!'))
   .catch((err) => console.log('MongoDB Error: ', err));
+
+// mongoose.connect(process.env.MONGODB_URI)
+//   .then(() => console.log("Connected to MongoDB Atlas"))
+//   .catch(err => console.error("Error connecting to MongoDB Atlas:", err));
 
 const app: Application = express();
 
