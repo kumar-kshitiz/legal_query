@@ -8,7 +8,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Download, Eye, Edit, Trash2 } from "lucide-react";
+import { Search, Download, Eye, Edit, Trash2, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   fetchQueries,
   fetchQuery,
@@ -40,6 +46,100 @@ const QueryManagement = () => {
       .catch(() => toast({ title: "Failed to fetch queries", variant: "destructive" }));
   }, [toast]);
 
+  // Export logic
+  const getFilteredQueriesByDateRange = (days?: number) => {
+    if (!days) return filteredQueries; // "All" option
+    
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+    
+    return filteredQueries.filter(query => {
+      if (!query.createdAt) return false;
+      const queryDate = new Date(query.createdAt);
+      return queryDate >= startDate;
+    });
+  };
+
+  const exportToCSV = (data: Query[], filename: string) => {
+    const headers = [
+      'Date',
+      'User Name',
+      'Email', 
+      'Category',
+      'Subject',
+      'Description',
+      'Priority',
+      'Status',
+      'Tags',
+      'Response'
+    ];
+
+    const csvContent = [
+      headers.join(','),
+      ...data.map(query => [
+        query.createdAt ? new Date(query.createdAt).toLocaleDateString() : '',
+        `"${query.fullName || ''}"`,
+        `"${query.email || ''}"`,
+        `"${query.issueCategory || ''}"`,
+        `"${query.subject || ''}"`,
+        `"${(query.question || '').replace(/"/g, '""')}"`,
+        `"${query.urgencyLevel || ''}"`,
+        `"${query.status || ''}"`,
+        `"${query.tags || ''}"`,
+        `"${(query.answer || '').replace(/"/g, '""')}"`,
+      ].join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({ title: `Export completed: ${filename}`, variant: "default" });
+  };
+
+  const handleExport = (period: string) => {
+    let data: Query[];
+    let filename: string;
+    const timestamp = new Date().toISOString().split('T')[0];
+
+    switch (period) {
+      case 'today':
+        data = getFilteredQueriesByDateRange(1);
+        filename = `queries_today_${timestamp}.csv`;
+        break;
+      case 'lastMonth':
+        data = getFilteredQueriesByDateRange(30);
+        filename = `queries_last_month_${timestamp}.csv`;
+        break;
+      case 'last3Months':
+        data = getFilteredQueriesByDateRange(90);
+        filename = `queries_last_3_months_${timestamp}.csv`;
+        break;
+      case 'last6Months':
+        data = getFilteredQueriesByDateRange(180);
+        filename = `queries_last_6_months_${timestamp}.csv`;
+        break;
+      case 'all':
+      default:
+        data = filteredQueries;
+        filename = `queries_all_${timestamp}.csv`;
+        break;
+    }
+
+    if (data.length === 0) {
+      toast({ title: "No data to export for selected period", variant: "destructive" });
+      return;
+    }
+
+    exportToCSV(data, filename);
+  };
+
   // Filtering
   const filteredQueries = queries.filter(query => {
     const matchesSearch =
@@ -54,10 +154,8 @@ const QueryManagement = () => {
   const getStatusColor = (status: QueryStatus) => {
     switch (status) {
       case "answered":
-      case "resolved":
         return "default";
       case "in progress":
-      case "in-progress":
         return "secondary";
       case "pending":
         return "destructive";
@@ -67,7 +165,7 @@ const QueryManagement = () => {
         return "outline";
     }
   };
-  const getPriorityColor = (priority: QueryUrgency) => {
+  const getPriorityColor = (priority: QueryUrgency | "urgent" | "high" | "medium" | "low") => {
     switch (priority) {
       case "Critical":
       case "urgent":
@@ -388,10 +486,37 @@ const QueryManagement = () => {
                   <SelectItem value="closed">Closed</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" className="w-full xs:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-2 sm:px-3 lg:px-4">
-                <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                Export
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="w-full xs:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-2 sm:px-3 lg:px-4">
+                    <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    Export
+                    <ChevronDown className="h-3 w-3 sm:h-4 sm:w-4 ml-1 sm:ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onClick={() => handleExport('today')}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Today
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('lastMonth')}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Last Month
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('last3Months')}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Last 3 Months
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('last6Months')}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Last 6 Months
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('all')}>
+                    <Download className="h-4 w-4 mr-2" />
+                    All Data
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </CardContent>
