@@ -6,6 +6,7 @@
   "bugs": {
     "url": "https://github.com/promt-l/legal_query/issues"
   },
+  "workspaces": ["frontend", "backend","admin_frontend"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/promt-l/legal_query.git"
