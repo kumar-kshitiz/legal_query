@@ -12,6 +12,10 @@ import pageRoutes from '../routes/page.route';
 import aboutRoutes from "../routes/about.route";
 import adminRoutes from '../routes/user.route';
 import analyticsRoutes from "../routes/analytics.routes";
+import homeContentRoutes from "../routes/home.route";
+import assistanceControllerRoutes from "../routes/assistance.route";
+import contactUsRoutes from "../routes/contact.route";
+
 // import adminRoutes from ""
 import dotenv from 'dotenv';
 dotenv.config();
@@ -23,7 +27,7 @@ mongoose.connect('mongodb://127.0.0.1:27017/legalize')
 const app: Application = express();
 
 app.use(cors({
-  origin: ["http://localhost:8080"],
+  origin: ["http://localhost:8080", "http://localhost:5173"],
   methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true
 }));
@@ -42,8 +46,11 @@ app.use('/api/articles', articleRoutes);
 app.use('/api/faqs', faqRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/pages', pageRoutes);
-app.use("/api/abouts", aboutRoutes);
-app.use("/api/analytics", analyticsRoutes);
+app.use('/api/abouts', aboutRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/home',homeContentRoutes);
+app.use('/api/assistance',assistanceControllerRoutes);
+app.use('/api/contactus',contactUsRoutes);
 
 app.use("/api/user", adminRoutes);
 
