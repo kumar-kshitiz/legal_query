@@ -1,5 +1,5 @@
  import { fetchAndMarkChatHistory } from "../DBservices/historyservices";
-import { getIO } from "../socketsetup";
+import { getIO } from "../../Config/socketserver";
  
 export const userhistory = async (userID: string) => {
     try {

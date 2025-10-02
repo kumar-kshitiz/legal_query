@@ -1,5 +1,5 @@
 import { createChat } from "../DBservices/chatservices";
-import { getIO } from "../socketsetup";
+import { getIO } from "../../Config/socketserver";
 import { CustomSocket, ConnectionData } from "../types/socket";
 
 

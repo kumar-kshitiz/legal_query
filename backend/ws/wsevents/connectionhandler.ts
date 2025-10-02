@@ -8,7 +8,6 @@ import {
   handlejoin,
   handledisableconnection,
 } from "../wscontrollers/connection.controller";
-import { handlelist } from "../DBservices/getuserslist";
 import { handleread,handledelivered } from "../wscontrollers/messagestatus.controller";
 import { userhistory } from "../wscontrollers/history.controller";
 import { User } from "../../models/user.model";
@@ -41,12 +40,8 @@ const handleConnection = (socket: CustomSocket) => {
     handletyping( socket, receiverId );
   });
 
-  socket.on("stop_typing", ( receiverId ) => {
-    handlestoptyping( socket, receiverId );
-  });
-
-  socket.on("get_user_list", () => {
-    handlelist(socket);
+  socket.on("stop_typing", (receiverId) => {
+    handlestoptyping(socket,receiverId);
   });
 
   socket.on("fetch_history", async (userID: string) => {

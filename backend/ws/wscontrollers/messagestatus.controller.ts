@@ -1,6 +1,6 @@
 import {markMessagesDelivered } from "../DBservices/chatservices";
 import {markMessagesRead } from "../DBservices/chatservices";
-import { getIO } from "../socketsetup";
+import { getIO } from "../../Config/socketserver";
 import { CustomSocket } from "../types/socket";
 
 export const handleread= async(messageIds: string[],socket:CustomSocket,senderId: string) => {

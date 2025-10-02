@@ -20,8 +20,8 @@ const AdminLogin = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    setTimeout(() => {
-      const result = login(credentials.username, credentials.password);
+    setTimeout(async() => {
+      const result = await login(credentials.username, credentials.password);
       
       if (result.success) {
         toast({
