@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Download, Eye, Edit, Trash2, ChevronDown } from "lucide-react";
+import { Search, Download, Eye, Edit, Trash2, ChevronDown, MessageSquare } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,9 +26,13 @@ import {
 } from "@/lib/query.api";
 import { useToast } from "@/components/ui/use-toast";
 
+interface QueryManagementProps {
+  onReplyClick?: (userId: number) => void;
+}
+
 type DialogMode = "view" | "edit" | null;
 
-const QueryManagement = () => {
+const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedQuery, setSelectedQuery] = useState<Query | null>(null);
@@ -539,6 +543,16 @@ const QueryManagement = () => {
                       <div className="text-xs sm:text-sm font-medium mt-1 truncate">{query.subject}</div>
                     </div>
                     <div className="flex gap-1 ml-2">
+                      <Button 
+                        size="sm" 
+                        variant="default"
+                        // onClick={() => onReplyClick?.(query.id)}
+                        onClick={() => {}}
+                        className="h-7 w-7 sm:h-8 sm:w-8 p-0"
+                      >
+                        <MessageSquare className="h-3 w-3" />
+                      </Button>
+
                       <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                         <DialogTrigger asChild>
                           <Button
@@ -632,11 +646,20 @@ const QueryManagement = () => {
                         {query.urgencyLevel}
                       </span>
                     </TableCell>
-                    <TableCell className="py-2 lg:py-4 text-xs lg:text-sm">
+                    <TableCell className="py-2 lg:py-4 text-xs lonClick={() => {}}g:text-sm">
                       {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">
                       <div className="flex space-x-1 lg:space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="default"
+                          // onClick={() => onReplyClick?.(query._id)}
+                          onClick={() => {}}
+                          className="h-7 w-7 lg:h-8 lg:w-8 p-0"
+                        >
+                          <MessageSquare className="h-3 w-3 lg:h-4 lg:w-4" />
+                        </Button>
                         <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                           <DialogTrigger asChild>
                             <Button
