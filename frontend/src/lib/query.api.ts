@@ -14,7 +14,6 @@ export interface FileMetadata {
   size: number;
 }
 
-// This strict interface remains unchanged for use in other functions.
 export interface Query {
   _id: string;
   fullName: string;
@@ -33,7 +32,6 @@ export interface Query {
   updatedAt?: string;
 }
 
-// 👇 NEW: A flexible type specifically for the createQuery function's input.
 export type CreateQueryInput = Omit<Query, "_id" | "createdAt" | "updatedAt" | "answer" | "status" | "issueCategory" | "urgencyLevel"> & {
   issueCategory: string; // Accepts any string
   urgencyLevel: string;  // Accepts any string

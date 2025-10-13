@@ -5,6 +5,8 @@ export interface IAssistance extends Document {
   subheading: string;
   description: string;
   category: string;
+  buttonText: string; 
+  path: string;       
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -14,6 +16,8 @@ const AssistanceSchema: Schema<IAssistance> = new Schema<IAssistance>({
   subheading: { type: String, required: true },
   description: { type: String, required: true },
   category: { type: String, required: true },
+  buttonText: { type: String, required: true }, 
+  path: { type: String, required: true },       
   },
   { timestamps: true } 
 );

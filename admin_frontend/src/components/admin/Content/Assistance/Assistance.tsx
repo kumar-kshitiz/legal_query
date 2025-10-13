@@ -28,12 +28,14 @@ const ALL_CATEGORIES = ["Startup Compliance",
                         "Legal Initiatives"];
 
 export default function AssistanceManager() {
-  const emptyAssistance: Assistance = {
-    heading: "",
-    subheading: "",
-    description: "",
-    category: "",
-  };
+ const emptyAssistance: Assistance = {
+  heading: "",
+  subheading: "",
+  description: "",
+  category: "",
+  buttonText: "", 
+  path: "",       
+};
 
   const [assistances, setAssistances] = useState<Assistance[]>([]);
   const [assistanceDialog, setAssistanceDialog] = useState<{

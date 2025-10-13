@@ -1,8 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaLinkedin, FaFacebook, FaInstagram, FaTwitter } from 'react-icons/fa';
+import { fetchContact, type Contact } from '../lib/contact.api';
 
 export default function Footer() {
+  const [contactInfo, setContactInfo] = useState<Contact | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const quickLinks = [
     { label: 'Ask a Query', path: '/ask-query' },
     { label: 'Startup Help', path: '/startup' },
@@ -21,6 +26,28 @@ export default function Footer() {
     { label: 'Cookie Policy', path: '/' },
     { label: 'Accessibility', path: '/' },
   ];
+
+  // Fetch contact data for footer
+  useEffect(() => {
+    const loadContactData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        console.log('Starting to load contact data for footer...');
+        const data = await fetchContact();
+        console.log('Contact data loaded successfully:', data);
+        setContactInfo(data);
+      } catch (error: any) {
+        console.error("Failed to load contact data for footer:", error);
+        const errorMessage = error.response?.data?.message || error.message || "Failed to load contact information.";
+        setError(errorMessage);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadContactData();
+  }, []);
 
   return (
     <footer className="bg-[#212122] text-white font-['Poppins'] py-12 px-6">
@@ -77,14 +104,36 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact Info */}
+          {/* Contact Info - DYNAMIC SECTION */}
           <div>
             <h4 className="font-semibold mb-4">Contact Us</h4>
-            <p className="space-y-2">
-              mail@example.com<br/>
-              +91-1234567890<br/>
-              © Legal Solutions, India
-            </p>
+            {isLoading ? (
+              // Loading state for contact info
+              <div className="space-y-2 animate-pulse">
+                <div className="h-4 bg-gray-600 rounded w-3/4"></div>
+                <div className="h-4 bg-gray-600 rounded w-1/2"></div>
+                <div className="h-4 bg-gray-600 rounded w-2/3"></div>
+              </div>
+            ) : error ? (
+              // Error state
+              <p className="text-red-400 text-sm">
+                Failed to load contact info
+              </p>
+            ) : contactInfo ? (
+              // Success state - dynamic contact data (USING CORRECT FIELD NAMES)
+              <div className="space-y-2">
+                <p>{contactInfo.contactEmail}</p>
+                <p>{contactInfo.contactPhone}</p>
+                <p>© Legal Solutions, India</p>
+              </div>
+            ) : (
+              // Fallback static data
+              <div className="space-y-2">
+                <p>mail@example.com</p>
+                <p>+91-1234567890</p>
+                <p>© Legal Solutions, India</p>
+              </div>
+            )}
           </div>
 
         </div>
