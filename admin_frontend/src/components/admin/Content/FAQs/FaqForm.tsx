@@ -66,10 +66,14 @@ export default function FaqForm({ initial, onSave, onCancel }: FaqFormProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Startup">Startup</SelectItem>
-              <SelectItem value="Legal Aid">Legal Aid</SelectItem>
-              <SelectItem value="ADR">ADR</SelectItem>
+              <SelectItem value="Startup Compliance">Startup Compliance</SelectItem>
               <SelectItem value="Legal Aid & Access">Legal Aid & Access</SelectItem>
+              <SelectItem value="Dispute Resolution">Dispute Resolution</SelectItem>
+              <SelectItem value="Common Legal issues">Common Legal issues</SelectItem>
+              <SelectItem value="Legal initiatives">Legal initiatives</SelectItem>
+              <SelectItem value="Miscellaneous">Miscellaneous</SelectItem>
+
+
               
             </SelectContent>
           </Select>

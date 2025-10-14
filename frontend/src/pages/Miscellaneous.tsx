@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
+import { fetchFAQs, type FAQ } from '../lib/faq.api';
 
 export default function StartupCompliancePage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleExploreServices = () => {
@@ -19,28 +23,82 @@ export default function StartupCompliancePage() {
     }
   };
 
-  const faqs = [
-    {
-      q: "What types of legal issues fall under “Miscellaneous”?",
-      a: "Anything that doesn’t clearly fall into civil, criminal, family, or business law. These include:- Affidavits- Notarisation- RTI filings- Changing name/address in documents- Complaints against government officers- Character certificates- Indemnity bonds- Power of attorney",
-    },
-    {
-      q: "What is an affidavit and when do I need one?",
-      a: "An affidavit is a written statement of facts that you swear to be true under oath, often used as legal proof in court or official matters. You typically need one when verifying facts for legal proceedings, property disputes, or official documentation where trust and authenticity are essential.",
-    },
-    {
-      q: "How do I get a document notarised?",
-      a: "To get a document notarized, take the unsigned document and a valid photo ID to a licensed notary public.They’ll verify your identity, witness your signature, and stamp/seal it to make it legally valid.",
-    },
-    {
-      q: "What is a Power of Attorney (PoA)?",
-      a: "A Power of Attorney (PoA) is a legal document that lets you authorize someone you trust to act on your behalf.It’s often used for managing finances, property, or healthcare decisions when you can’t do so yourself.",
-    },
-    {
-      q: "How do I report a cybercrime or online scam?",
-      a: "You can report a cybercrime or online scam by visiting the National Cyber Crime Reporting Portal and filing a complaint with all details and evidence. For urgent cases, you can also call the cybercrime helpline 1930 or visit your nearest cyber police station.",
-    },
-  ];
+  // Fetch FAQs from API
+  useEffect(() => {
+    const fetchMiscellaneousFAQs = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        // Fetch FAQs with category filter for "Miscellaneous"
+        const data = await fetchFAQs({
+          category: "Miscellaneous",
+          status: "published"
+        });
+        
+        setFaqs(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred while loading FAQs');
+        console.error('Error fetching FAQs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMiscellaneousFAQs();
+  }, []);
+
+  const handleRetry = () => {
+    window.location.reload();
+  };
+
+  // Function to render answer with proper formatting
+  const renderAnswer = (answer: string) => {
+    // If the answer contains HTML-like content, render it as HTML
+    if (answer.includes('<br />') || answer.includes('<ul>') || answer.includes('<li>')) {
+      return <div dangerouslySetInnerHTML={{ __html: answer }} />;
+    }
+    
+    // Otherwise, render as plain text
+    return answer;
+  };
+
+  // Render loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p className="text-white">Loading FAQs...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Render error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <p className="text-red-400 mb-4">Error loading FAQs: {error}</p>
+            <Button
+              variant="Explore"
+              onClick={handleRetry}
+            >
+              Try Again
+            </Button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-legal text-white">
@@ -51,7 +109,7 @@ export default function StartupCompliancePage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         {/* Left Side - Text */}
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px]  font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
             Miscellaneous <br />Legal Concerns 
           </h1>
           <p className="text-[#5A6F81]
@@ -86,38 +144,44 @@ export default function StartupCompliancePage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-6 md:p-10">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white">
-            FAQs
+            Frequently Asked Questions
           </h2>
 
-          <div className="divide-y divide-[#D3D3D3]">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="py-4">
-                {/* Question */}
-                <button
-                  onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
-                  className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg"
-                >
-                  <span>
-                    {idx + 1}. {faq.q}
-                  </span>
-                  <span className="ml-4">
-                    {openFAQ === idx ? "▲" : "▼"}
-                  </span>
-                </button>
+          {faqs.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-[#F2F2F2]">No FAQs available at the moment. Please check back later.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#D3D3D3]">
+              {faqs.map((faq, idx) => (
+                <div key={faq._id} className="py-4">
+                  {/* Question */}
+                  <button
+                    onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
+                    className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg hover:bg-[#ffffff10] transition-colors rounded-lg p-2"
+                  >
+                    <span>
+                      {idx + 1}. {faq.question}
+                    </span>
+                    <span className="ml-4 flex-shrink-0">
+                      {openFAQ === idx ? "▲" : "▼"}
+                    </span>
+                  </button>
 
-                {/* Answer */}
-                <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    openFAQ === idx ? "max-h-40 mt-2" : "max-h-0"
-                  }`}
-                >
-                  <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed">
-                    {faq.a}
-                  </p>
+                  {/* Answer */}
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      openFAQ === idx ? "max-h-96 mt-2" : "max-h-0"
+                    }`}
+                  >
+                    <div className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed p-2">
+                      {renderAnswer(faq.answer)}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -125,8 +189,8 @@ export default function StartupCompliancePage() {
       <section id="About_Miscellaneous" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
           <p>
-            Not all legal concerns fit into clearly defined categories, but that doesn’t make them any less important. This section is meant to cover those areas of law and legal processes that fall outside the scope of the main categories listed on the platform. Whether your issue relates to documentation like affidavits, notary, or indemnity bonds, RTI filings, name or address corrections in official records, complaints against public authorities, or any other legal formality that doesn’t come under startups, civil matters, or disputes — this is the space to ask.<br></br>
-            Users can describe their issue in simple terms, and we’ll help identify the legal process involved, guide them on basic steps they can take, and point them in the right direction if further help is needed. The aim is to ensure that no legal doubt goes unanswered, and people have a platform to seek clarity on even the less talked about or procedural aspects of law.
+            Not all legal concerns fit into clearly defined categories, but that doesn't make them any less important. This section is meant to cover those areas of law and legal processes that fall outside the scope of the main categories listed on the platform. Whether your issue relates to documentation like affidavits, notary, or indemnity bonds, RTI filings, name or address corrections in official records, complaints against public authorities, or any other legal formality that doesn't come under startups, civil matters, or disputes — this is the space to ask.<br></br>
+            Users can describe their issue in simple terms, and we'll help identify the legal process involved, guide them on basic steps they can take, and point them in the right direction if further help is needed. The aim is to ensure that no legal doubt goes unanswered, and people have a platform to seek clarity on even the less talked about or procedural aspects of law.
           </p>
         </div>
       </section>

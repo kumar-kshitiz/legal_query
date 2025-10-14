@@ -1,56 +1,92 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from "../components/Navbar";
 import Footer from '../components/Footer';
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
-
-type FAQ = {
-  question: string;
-  answer: string;
-};
-
-const faqs: FAQ[] = [
-  {
-    question: "Can I go for ADR if my case is already pending in court?",
-    answer:
-      "Yes. Courts in India often encourage parties to explore Alternative Dispute Resolution (ADR) methods like mediation, conciliation, or arbitration even after a case is filed. If a settlement is reached, the court records it and the dispute is resolved without a full trial.",
-  },
-  {
-    question: "How can I solve my dispute if I don't want to go to court?",
-    answer:
-      "You can choose ADR methods like mediation, conciliation, arbitration, or Lok Adalats for quick and cost-effective resolution.",
-  },
-  {
-    question: "What is Alternative Dispute Resolution(ADR) and how does it differ from going to court?",
-    answer:
-      "ADR includes mediation, arbitration, etc. It is faster, cheaper, private, and less formal than lengthy court litigation.",
-  },
-  {
-    question: "How does the mediation process work?",
-    answer:
-      "A neutral mediator helps both parties talk, negotiate, and find a settlement. If they agree, it’s written and may be binding.",
-  },
-  {
-    question: "What happens if we can't reach an agreement in mediation?",
-    answer:
-      "If mediation fails, parties can try arbitration or go to court. Mediation talks stay confidential and aren’t used in trial.",
-  },
-];
+import { fetchFAQs, type FAQ } from '../lib/faq.api';
 
 export default function DisputeResolutionPage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
   
-    const handleExploreServices = () => {
-      navigate("/", { state: { scrollTo: "assistance" } });
-    };
+  const handleExploreServices = () => {
+    navigate("/", { state: { scrollTo: "assistance" } });
+  };
 
-    const scrollToDispute = () => {
+  const scrollToDispute = () => {
     const section = document.getElementById('About_Dispute');
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  // Fetch FAQs from API
+  useEffect(() => {
+    const fetchDisputeFAQs = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const data = await fetchFAQs({
+          category: "Dispute Resolution",
+          status: "published"
+        });
+        
+        setFaqs(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred while loading FAQs');
+        console.error('Error fetching FAQs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDisputeFAQs();
+  }, []);
+
+  const handleRetry = () => {
+    window.location.reload();
+  };
+
+  // Render loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p className="text-white">Loading FAQs...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Render error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <p className="text-red-400 mb-4">Error loading FAQs: {error}</p>
+            <Button
+              variant="Explore"
+              onClick={handleRetry}
+            >
+              Try Again
+            </Button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-legal text-white">
@@ -66,7 +102,7 @@ export default function DisputeResolutionPage() {
 
           <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-10 font-['Kumbh-Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
             Get clarity on your legal conflicts. From property disputes to 
-            <br className="hidden lg:block" /> workplace issues — we’ll guide you toward the right resolution path.
+            <br className="hidden lg:block" /> workplace issues — we'll guide you toward the right resolution path.
           </p>
           
           <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
@@ -92,34 +128,45 @@ export default function DisputeResolutionPage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-6 md:p-10">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white">
-            FAQs
+            Frequently Asked Questions
           </h2>
-          <div className="divide-y divide-[#D3D3D3]">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="py-4">
-                <button
-                  onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
-                  className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg"
-                >
-                  <span>{idx + 1}. {faq.question}</span>
-                  <span className="ml-4">{openFAQ === idx ? "▲" : "▼"}</span>
-                </button>
-                <div className={`overflow-hidden transition-all duration-300 ease-in-out ${openFAQ === idx ? "max-h-40 mt-2" : "max-h-0"}`}>
-                  <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed">
-                    {faq.answer}
-                  </p>
+          
+          {faqs.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-[#F2F2F2]">No FAQs available at the moment. Please check back later.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#D3D3D3]">
+              {faqs.map((faq, idx) => (
+                <div key={faq._id} className="py-4">
+                  <button
+                    onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
+                    className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg hover:bg-[#ffffff10] transition-colors rounded-lg p-2"
+                  >
+                    <span>{idx + 1}. {faq.question}</span>
+                    <span className="ml-4 flex-shrink-0">{openFAQ === idx ? "▲" : "▼"}</span>
+                  </button>
+                  <div 
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      openFAQ === idx ? "max-h-96 mt-2" : "max-h-0"
+                    }`}
+                  >
+                    <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed p-2">
+                      {faq.answer}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Legal Info Section */}
-      <section id="About_Dispute"className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
+      <section id="About_Dispute" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
           <p>
-            Disputes are a common part of personal, professional, and commercial life. Whether it’s a disagreement over a contract, a landlord-tenant issue, family-related conflict, or a workplace matter, resolving disputes legally can often feel overwhelming. In India, the formal justice system includes civil courts, tribunals, and other legal forums, but the process can be time-consuming and expensive. To ease the burden, alternative methods like mediation, conciliation, and arbitration are increasingly being promoted for quicker, cost-effective resolutions.
+            Disputes are a common part of personal, professional, and commercial life. Whether it's a disagreement over a contract, a landlord-tenant issue, family-related conflict, or a workplace matter, resolving disputes legally can often feel overwhelming. In India, the formal justice system includes civil courts, tribunals, and other legal forums, but the process can be time-consuming and expensive. To ease the burden, alternative methods like mediation, conciliation, and arbitration are increasingly being promoted for quicker, cost-effective resolutions.
           </p>
           <p>  
             This platform offers guidance to help you understand your rights, options, and the legal path best suited for resolving your issue. If you are facing a dispute, whether related to property, money, employment, or any other civil matter. You can submit your query here. We will help you understand whether legal action, negotiation, or alternative resolution methods are appropriate in your case. Our aim is to make dispute resolution less intimidating and more accessible, especially for those who may not know where to begin.

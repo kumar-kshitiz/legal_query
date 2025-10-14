@@ -1,11 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
+import { fetchFAQs, type FAQ } from '../lib/faq.api';
 
 export default function GovinitiativesPage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleExploreServices = () => {
@@ -19,45 +23,82 @@ export default function GovinitiativesPage() {
     }
   };
 
-  const faqs = [
-    {
-      q: "What are the main government schemes for legal assistance and where can I access them?",
-      a: (
-        <>
-        The Government of India, through various ministries and agencies, has launched multiple schemes to provide free or affordable legal services to eligible individuals. Here are the key schemes: Central Legal Portals for All Schemes:
-        <br />- National Legal Services Authority (NALSA): <a href= "https://nalsa.gov.in">https://nalsa.gov.in</a>
-        <br />- Department of Justice– Access to Justice Division: <a href="https://doj.gov.in">https://doj.gov.in</a>
-        <br />- Tele-Law: <a href = "https://www.tele-law.in">https://www.tele-law.in</a>
-        <br />- Pro Bono Legal Portal: <a href = "https://probono-doj.gov.in">https://probono-doj.gov.in</a>
-        <br />These portals provide scheme details, application forms, helplines, and contact directories.
-        </>
-      )
-    },
-    {
-      q: " What is free legal aid and who is eligible for it in India?",
-      a: "Free legal aid in India provides professional legal support to individuals who cannot afford it, ensuring access to justice for all. It is available to marginalized groups, including women, children, the elderly, disabled, and economically weaker sections.",
-    },
-    {
-      q: " What is the Tele-Law scheme and how can I use it?",
-      a: "The Tele-Law scheme is an initiative by the Indian government that connects citizens with legal experts via video conferencing, providing free legal advice and guidance. You can use it by visiting your nearest Common Service Centre (CSC), registering for a consultation, and getting legal assistance remotely from qualified lawyers.",
-    },
-    {
-      q: "What is Nyaya Bandhu (Pro Bono Legal Services) initiative?",
-      a: "The Nyaya Bandhu initiative is a pro bono legal services program in India where trained law students assist eligible individuals in understanding their legal rights, filing cases, and navigating the justice system under the guidance of practicing lawyers. It aims to make legal aid more accessible, especially for marginalized and economically weaker sections.",
-    },
-    {
-      q: "What legal help is available for women under government schemes?",
-      a: "Under government schemes, women can access free legal aid, counseling, and assistance in filing complaints or cases related to domestic violence, harassment, or discrimination. Programs like Nari Adalat, Sakhi Centres, and NALSA schemes ensure women receive legal guidance, representation, and support throughout the justice process.",
-    },
-    {
-      q: "Are legal services provided for senior citizens in India?",
-      a: "Yes, in India, senior citizens are entitled to free legal aid and assistance under schemes like NALSA, helping them address issues such as property disputes, pension rights, elder abuse, and guardianship, ensuring they can access justice without financial burden.",
-    },
-    {
-      q: "What is the procedure to apply for free legal aid?",
-      a: "To apply for free legal aid in India, you need to approach a Legal Services Authority office (at district, state, or national level) or a Common Service Centre (CSC), submit an application along with proof of eligibility (income certificate, disability certificate, etc.), and the authority will assign a qualified lawyer to provide free legal advice and representation.",
-    },
-  ];
+  // Fetch FAQs from API
+  useEffect(() => {
+    const fetchGovInitiativesFAQs = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        // Fetch FAQs with category filter for "Government Initiatives"
+        const data = await fetchFAQs({
+          category: "Legal initiatives",
+          status: "published"
+        });
+        
+        setFaqs(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An error occurred while loading FAQs');
+        console.error('Error fetching FAQs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchGovInitiativesFAQs();
+  }, []);
+
+  const handleRetry = () => {
+    window.location.reload();
+  };
+
+  // Function to render answer with proper formatting for links
+  const renderAnswer = (answer: string) => {
+    // If the answer contains HTML-like content or URLs, render it as HTML
+    if (answer.includes('<a href') || answer.includes('<br />')) {
+      return <div dangerouslySetInnerHTML={{ __html: answer }} />;
+    }
+    
+    // Otherwise, render as plain text
+    return answer;
+  };
+
+  // Render loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p className="text-white">Loading FAQs...</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Render error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-legal text-white">
+        <Navbar />
+        <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
+          <div className="text-center">
+            <p className="text-red-400 mb-4">Error loading FAQs: {error}</p>
+            <Button
+              variant="Explore"
+              onClick={handleRetry}
+            >
+              Try Again
+            </Button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-legal text-white">
@@ -68,8 +109,8 @@ export default function GovinitiativesPage() {
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
         {/* Left Side - Text */}
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px]  font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
-            Government <br /> Schemes & Legal <br />  Initiatives
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-nowrap">
+            Government <br /> Schemes & Legal <br /> Initiatives
           </h1>
           <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
             <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToInitiatives}>
@@ -95,38 +136,44 @@ export default function GovinitiativesPage() {
       <section id="About_Initiatives" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-6 md:p-10">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white">
-            FAQs
+            Frequently Asked Questions
           </h2>
 
-          <div className="divide-y divide-[#D3D3D3]">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="py-4">
-                {/* Question */}
-                <button
-                  onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
-                  className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg"
-                >
-                  <span>
-                    {idx + 1}. {faq.q}
-                  </span>
-                  <span className="ml-4">
-                    {openFAQ === idx ? "▲" : "▼"}
-                  </span>
-                </button>
+          {faqs.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-[#F2F2F2]">No FAQs available at the moment. Please check back later.</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#D3D3D3]">
+              {faqs.map((faq, idx) => (
+                <div key={faq._id} className="py-4">
+                  {/* Question */}
+                  <button
+                    onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
+                    className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg hover:bg-[#ffffff10] transition-colors rounded-lg p-2"
+                  >
+                    <span>
+                      {idx + 1}. {faq.question}
+                    </span>
+                    <span className="ml-4 flex-shrink-0">
+                      {openFAQ === idx ? "▲" : "▼"}
+                    </span>
+                  </button>
 
-                {/* Answer */}
-                <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    openFAQ === idx ? "max-h-40 mt-2" : "max-h-0"
-                  }`}
-                >
-                  <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed">
-                    {faq.a}
-                  </p>
+                  {/* Answer */}
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      openFAQ === idx ? "max-h-96 mt-2" : "max-h-0"
+                    }`}
+                  >
+                    <div className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed p-2">
+                      {renderAnswer(faq.answer)}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
