@@ -230,8 +230,8 @@ export default function LegalSolutionsPage() {
 
         {/* Rest of your existing code remains the same */}
         {/* Our Assistance Section */}
-        <section id="assistance" className="max-w-7xl mx-auto px-4 py-20">
-          <h2 className="text-[#000000] text-3xl md:text-5xl font-bold mb-12 font-['Segoe_UI']">
+        <section id="assistance" className="font-kumbh max-w-7xl mx-auto px-4 py-20">
+          <h2 className="text text-3xl md:text-5xl font-bold mb-12 font-['Segoe_UI']">
             Our Assistance
           </h2>
           <div className="relative">
@@ -288,10 +288,10 @@ export default function LegalSolutionsPage() {
                   <div key={item._id} className="shrink-0 snap-start">
                     <Card className="w-80 md:w-96 h-auto rounded-[27px] bg-gradient-to-b from-[rgba(0,157,247,0.60)] to-[rgba(0,33,52,0.79)] shadow-[0_4px_15.7px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.35)] transition-all duration-300">
                       <CardContent className="p-6 font-['Kumbh_Sans'] font-semibold">
-                        <h3 className="text-white text-xl md:text-2xl lg:text-5xl mb-4 leading-none">
+                        <h3 className="font-semibold text-white text-xl md:text-2xl lg:text-5xl mb-4 leading-none">
                           {item.heading}
                         </h3>
-                        <p className="text-white opacity-75 text-sm md:text-base mb-6">
+                        <p className="font-normal text-white opacity-75 text-sm md:text-base mb-6 line-clamp-2">
                           {item.description}
                         </p>
                         <Button
