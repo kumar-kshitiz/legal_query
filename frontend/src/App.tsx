@@ -9,6 +9,8 @@ import Civil_issues from './pages/Civil_issues';
 import Disputeresolution from './pages/Disputeresolution';
 import Govinitiatives from './pages/Govinitiatives';
 import Miscellaneous from './pages/Miscellaneous';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -38,6 +40,8 @@ function App() {
         <Route path="/initiatives" element={<Govinitiatives />} />
         <Route path="/miscellaneous" element={<Miscellaneous />} />
         <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
       </Routes>
 
       {!accepted && <Disclaimer isModal={true} onAccept={handleAccept} />}

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { FaSearch, FaBars, FaUserCircle, FaTimes } from 'react-icons/fa';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export default function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -94,7 +95,11 @@ export default function Navbar() {
       <div className="flex items-center gap-6">
         <div className="hidden md:flex items-center gap-12">
           <FaSearch className="w-5 h-5 text-white hover:text-teal-200 cursor-pointer" />
-          <FaUserCircle className="w-6 h-6 text-white hover:text-teal-200 cursor-pointer" />
+          {/* Profile icon redirects to Login */}
+          <FaUserCircle
+            className="w-6 h-6 text-white hover:text-teal-200 cursor-pointer"
+            onClick={() => navigate('/login')}
+          />
         </div>
 
         <div className="md:hidden">
@@ -182,7 +187,14 @@ export default function Navbar() {
 
           <div className="flex gap-4 mt-6">
             <FaSearch className="w-5 h-5 cursor-pointer hover:text-[#4FC1FF]" />
-            <FaUserCircle className="w-6 h-6 cursor-pointer hover:text-[#4FC1FF]" />
+            {/* Profile icon goes to login */}
+            <FaUserCircle
+              className="w-6 h-6 cursor-pointer hover:text-[#4FC1FF]"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate('/login');
+              }}
+            />
           </div>
         </div>
       </div>
