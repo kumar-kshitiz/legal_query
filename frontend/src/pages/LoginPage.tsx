@@ -1,6 +1,5 @@
 import Navbar from "../components/Navbar";
-import { Button } from "../components/ui/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate} from "react-router-dom";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -40,7 +39,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button className="w-full mt-8 bg-[#4FC1FF] text-black font-medium rounded-md py-2 hover:opacity-90">
+          <button  onClick={() => navigate("/profile")} className="w-full mt-8 bg-[#4FC1FF] text-black font-medium rounded-md py-2 hover:opacity-90">
             Sign In
           </button>
 

@@ -11,6 +11,9 @@ import Govinitiatives from './pages/Govinitiatives';
 import Miscellaneous from './pages/Miscellaneous';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import ProfilePage from './pages/ProfilePage';
+import UserDashboard from './pages/UserDashboard';
+import UserQuery from './pages/UserQuery';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -42,6 +45,9 @@ function App() {
         <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/Profile" element={<ProfilePage />} />
+        <Route path="/UserDashboard" element={<UserDashboard />} />
+        <Route path="/UserQuery" element={<UserQuery />} />
       </Routes>
 
       {!accepted && <Disclaimer isModal={true} onAccept={handleAccept} />}
