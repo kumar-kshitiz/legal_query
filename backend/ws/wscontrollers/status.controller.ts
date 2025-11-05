@@ -1,5 +1,5 @@
 import { CustomSocket } from "../types/socket";
-import { getIO } from "../socketsetup";
+import { getIO } from "../../Config/socketserver";
 import {
   updateOnlineStatus,
   updateOfflineStatus,

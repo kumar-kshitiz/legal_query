@@ -1,20 +1,21 @@
 import { Server } from "socket.io";
 import verifyauth from "../middlewares/wsauth";
-import handleConnection from "./wsevents/connectionhandler";
-import { CustomSocket } from "./types/socket";
+import handleConnection from "../ws/wsevents/connectionhandler";
+import { CustomSocket } from "../ws/types/socket";
 
 let io: Server;
 export const setupChatSocket = (httpServer: any): Server => {
   io = new Server(httpServer, {
     path: "/socket.io",
-    cors: { origin: "*" },
+    cors:{
+      origin: ["http://localhost:8080", "http://localhost:5173"],
+      methods: ["GET", "POST", "PUT", "DELETE"],
+      credentials: true
+    },
   });
 
-  io.on("new_namespace", (namespace) => {
-  namespace.use(verifyauth);
-  });
-
-  io.on("connection", (socket: CustomSocket) => {
+  io.use(verifyauth);
+  io.on("connection", async (socket: CustomSocket) => {
     handleConnection(socket);
   });
 

@@ -59,8 +59,8 @@ const AdminDashboard = () => {
       try {
         setLoading(true);
         const [analyticsRes, queriesRes] = await Promise.all([
-          axios.get("http://localhost:3000/api/analytics"),
-          axios.get("http://localhost:3000/api/queries"),
+          axios.get("http://localhost:3000/api/analytics",{ withCredentials: true }),
+          axios.get("http://localhost:3000/api/queries",{ withCredentials: true }),
         ]);
 
         setStatsData({

@@ -1,4 +1,4 @@
-import { getIO } from "../socketsetup";
+import { getIO } from "../../Config/socketserver";
 import { CustomSocket } from "../types/socket";
 
 export const handletyping=( socket:CustomSocket, receiverId:string )=>{

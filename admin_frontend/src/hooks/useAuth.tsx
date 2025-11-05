@@ -1,17 +1,65 @@
 export const useAuth = () => {
-  const login = (username: string, password: string) => {
-    if (username === "admin" && password === "admin123") {
-      return { success: true };
+  const login = async (email: string, password: string) => {
+    try{
+    const response = await fetch(import.meta.env.VITE_API_URL + "/auth/signin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        password,
+      }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.message || `Login failed with status: ${response.status}`
+      );
     }
-    return { success: false, error: "Invalid credentials" };
+     const data=await response.json();
+     if(data.token){
+      localStorage.setItem('token',data.token);
+     }
+     return data;
+
+    } catch (error) {
+        console.error("Login attempt failed:", error);
+        throw error;
+    }
   };
 
-  const signup = (username: string, email: string, password: string) => {
-    if (username && email && password.length >= 6) {
-      return { success: true };
+  const signup = async (username: string, email: string, password: string) => {
+   try{
+    const response = await fetch(import.meta.env.VITE_API_URL + "/auth/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        username,
+        email,
+        password,
+      }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.message || `signup failed with status: ${response.status}`
+      );
     }
-    return { success: false, error: "Please fill all fields correctly" };
-  };
 
-  return { login, signup };
+     const data=await response.json();
+      if(data.token){
+      localStorage.setItem('token',data.token);
+     }
+     return data;
+
+    } catch (error) {
+        console.error("Login attempt failed:", error);
+        throw error;
+    }
 };
+
+return {login,signup};
+}
