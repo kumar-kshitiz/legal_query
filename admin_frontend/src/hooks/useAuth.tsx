@@ -1,5 +1,5 @@
 export const useAuth = () => {
-  const login = async (username: string, password: string) => {
+  const login = async (email: string, password: string) => {
     try{
     const response = await fetch(import.meta.env.VITE_API_URL + "/auth/signin", {
       method: "POST",
@@ -7,7 +7,7 @@ export const useAuth = () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        username,
+        email,
         password,
       }),
     });
@@ -17,8 +17,10 @@ export const useAuth = () => {
         errorData.message || `Login failed with status: ${response.status}`
       );
     }
-
      const data=await response.json();
+     if(data.token){
+      localStorage.setItem('token',data.token);
+     }
      return data;
 
     } catch (error) {
@@ -48,6 +50,9 @@ export const useAuth = () => {
     }
 
      const data=await response.json();
+      if(data.token){
+      localStorage.setItem('token',data.token);
+     }
      return data;
 
     } catch (error) {

@@ -29,13 +29,9 @@ export const signin = async (req: Request, res: Response): Promise<void> => {
 
     const secret: jwt.Secret = process.env.JWT_SECRET;
 
-    // Use string for expiry (default 1h)
-    const expiresInSeconds = process.env.TOKEN_EXPIRY
-      ? parseInt(process.env.TOKEN_EXPIRY)
-      : 3600;
 
     const token = jwt.sign(payload, secret, {
-      expiresIn: expiresInSeconds as unknown as number,
+      expiresIn:'7d',
     });
 
     // Set cookie securely
@@ -47,7 +43,7 @@ export const signin = async (req: Request, res: Response): Promise<void> => {
     });
 
     res.status(200).json({
-      token, // optional: remove in production if using cookie
+      token,
       success: true,
       user: {
         id: user._id,

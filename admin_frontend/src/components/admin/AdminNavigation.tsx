@@ -1,7 +1,6 @@
-
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Settings, Bell, User } from "lucide-react";
+import { Bell, User } from "lucide-react";
 
 const AdminNavigation = () => {
   return (
@@ -21,9 +20,6 @@ const AdminNavigation = () => {
             <Button variant="ghost" size="sm" className="hidden sm:flex h-7 w-7 sm:h-8 sm:w-8 lg:h-9 lg:w-9 p-0">
               <Bell className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="hidden sm:flex h-7 w-7 sm:h-8 sm:w-8 lg:h-9 lg:w-9 p-0">
-              <Settings className="h-3 w-3 sm:h-4 sm:w-4" />
-            </Button>
             <Button variant="ghost" size="sm" className="h-7 sm:h-8 lg:h-9 px-1 sm:px-2 lg:px-3">
               <User className="h-3 w-3 sm:h-4 sm:w-4 mr-0 sm:mr-1 lg:mr-2" />
               <span className="hidden sm:inline text-xs sm:text-sm">Profile</span>
@@ -36,3 +32,4 @@ const AdminNavigation = () => {
 };
 
 export default AdminNavigation;
+

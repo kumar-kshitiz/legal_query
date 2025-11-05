@@ -7,4 +7,5 @@ export interface CustomSocket extends Socket {
 export interface ConnectionData {
     to: string;
     text: string;
+    tempId:string;
 }

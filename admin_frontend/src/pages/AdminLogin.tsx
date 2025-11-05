@@ -1,12 +1,19 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useNavigate } from "react-router-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Eye, EyeOff, Shield } from "lucide-react";
+import { FcGoogle } from "react-icons/fc"; 
 
 const AdminLogin = () => {
   const [credentials, setCredentials] = useState({ username: "", password: "" });
@@ -20,9 +27,8 @@ const AdminLogin = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    setTimeout(async() => {
+    try {
       const result = await login(credentials.username, credentials.password);
-      
       if (result.success) {
         toast({
           title: "Login successful",
@@ -36,8 +42,20 @@ const AdminLogin = () => {
           variant: "destructive",
         });
       }
+    } catch (err) {
+      toast({
+        title: "Login failed",
+        description: "Unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
+  };
+
+  const handleGoogleLogin = () => {
+    const backendUrl = import.meta.env.VITE_API_URL;
+    window.location.href = `${backendUrl}/auth/google`;
   };
 
   return (
@@ -50,7 +68,9 @@ const AdminLogin = () => {
             </div>
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Admin Login</h1>
-          <p className="text-gray-600">Sign in to access the admin dashboard</p>
+          <p className="text-gray-600">
+            Sign in to access the admin dashboard
+          </p>
         </div>
 
         <Card>
@@ -70,7 +90,10 @@ const AdminLogin = () => {
                   placeholder="Enter your username"
                   value={credentials.username}
                   onChange={(e) =>
-                    setCredentials({ ...credentials, username: e.target.value })
+                    setCredentials({
+                      ...credentials,
+                      username: e.target.value,
+                    })
                   }
                   required
                 />
@@ -85,7 +108,10 @@ const AdminLogin = () => {
                     placeholder="Enter your password"
                     value={credentials.password}
                     onChange={(e) =>
-                      setCredentials({ ...credentials, password: e.target.value })
+                      setCredentials({
+                        ...credentials,
+                        password: e.target.value,
+                      })
                     }
                     required
                   />
@@ -110,13 +136,34 @@ const AdminLogin = () => {
               </Button>
             </form>
 
+            <div className="mt-6">
+              <div className="relative flex items-center justify-center">
+                <span className="absolute bg-white px-2 text-gray-500 text-sm">
+                  or
+                </span>
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full mt-4 flex items-center justify-center gap-2"
+                onClick={handleGoogleLogin}
+              >
+                <FcGoogle className="h-5 w-5" />
+                Continue with Google
+              </Button>
+            </div>
+
+            {/* 🔹 Demo Credentials */}
             <div className="mt-6 space-y-4">
               <div className="p-4 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-800 font-medium">Demo Credentials:</p>
+                <p className="text-sm text-blue-800 font-medium">
+                  Demo Credentials:
+                </p>
                 <p className="text-sm text-blue-700">Username: admin</p>
                 <p className="text-sm text-blue-700">Password: admin123</p>
               </div>
-              
             </div>
           </CardContent>
         </Card>

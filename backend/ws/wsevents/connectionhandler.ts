@@ -11,11 +11,14 @@ import {
 import { handleread,handledelivered } from "../wscontrollers/messagestatus.controller";
 import { userhistory } from "../wscontrollers/history.controller";
 import { User } from "../../models/user.model";
+import { handlelist } from "../DBservices/getuserslist";
 
 const handleConnection = (socket: CustomSocket) => {
   let user: any;
   socket.on("join", async () => {
     user = await handlejoin(socket);
+    const list = await handlelist(socket);
+    socket.emit('online_users',list);
   });
 
   if (!user) return;

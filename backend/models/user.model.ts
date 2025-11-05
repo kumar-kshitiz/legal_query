@@ -31,11 +31,9 @@ const UserSchema: Schema<IUser> = new Schema<IUser>(
     },
     phone: {
       type: String,
-      required: true,
     },
     password: {
-      type: String,
-      required: true,  
+      type: String,  
     },
     role: {
       type: String,

@@ -47,7 +47,7 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "lax" : "none",
       maxAge: 3600000, // 1 hour
     });
 
