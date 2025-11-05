@@ -21,11 +21,10 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
 
   const menuItems = [
     { name: "Home Page", icon: <FaHome />, path: "/" },
-    { name: "Ask a query", icon: <FaClipboardList />, path: "/UserQuery" },
+    { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery" },
     { name: "Dashboard", icon: <FaTachometerAlt />, path: "/UserDashboard" },
     { name: "Profile", icon: <FaUser />, path: "/Profile" },
     { name: "About", icon: <FaInfoCircle />, path: "/about" },
-    { name: "Settings", icon: <FaCog />, path: "/settings" },
   ];
 
   return (

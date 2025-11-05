@@ -9,7 +9,7 @@ const UserQuery = () => {
     <Layout activeTab="Ask a query">
       {/* Breadcrumb */}
       <div className="text-sm text-gray-500 mb-6">
-        <span className="text-[#2075A3] font-medium">Ask a query</span> /
+        <span className="text-[#2075A3] font-medium">Responses</span> /
         <span className="text-gray-600"> Query Details</span>
       </div>
 
