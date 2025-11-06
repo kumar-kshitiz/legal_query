@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import 'dotenv/config';
 
 const mongodb_uri=process.env.MONGODB_URI;
-const db="legalize";
+const db=process.env.DB;
+
 const mongodb = async function () {
   try {
     await mongoose.connect(`${mongodb_uri}/${db}`);
