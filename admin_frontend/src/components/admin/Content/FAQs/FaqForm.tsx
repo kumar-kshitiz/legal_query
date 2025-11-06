@@ -67,13 +67,10 @@ export default function FaqForm({ initial, onSave, onCancel }: FaqFormProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Startup Compliance">Startup Compliance</SelectItem>
-              <SelectItem value="Legal Aid & Access">Legal Aid & Access</SelectItem>
               <SelectItem value="Dispute Resolution">Dispute Resolution</SelectItem>
-              <SelectItem value="Common Legal issues">Common Legal issues</SelectItem>
-              <SelectItem value="Legal initiatives">Legal initiatives</SelectItem>
+              <SelectItem value="Civil and Personal Issues">Civil and Personal Issues</SelectItem>
               <SelectItem value="Miscellaneous">Miscellaneous</SelectItem>
-
-
+              <SelectItem value="Legal initiatives">Legal initiatives</SelectItem>
               
             </SelectContent>
           </Select>
@@ -83,14 +80,13 @@ export default function FaqForm({ initial, onSave, onCancel }: FaqFormProps) {
           <Select
             value={status}
             onValueChange={(v) =>
-              setStatus(v as "published" | "draft" | "review")
+              setStatus(v as "published" | "review")
             }
           >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="draft">Draft</SelectItem>
               <SelectItem value="review">Under Review</SelectItem>
               <SelectItem value="published">Published</SelectItem>
             </SelectContent>

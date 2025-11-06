@@ -16,8 +16,8 @@ const FAQSchema: Schema<IFAQ> = new Schema<IFAQ>(
     category: { type: String, required: true },
     status: {
       type: String,
-      enum: ["published", "draft", "review"],
-      default: "draft",
+      enum: ["published", "review"],
+      default: "review",
     },
     lastUpdated: { type: Date },
     answer: { type: String },

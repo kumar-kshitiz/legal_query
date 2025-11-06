@@ -24,7 +24,7 @@ export default function CivilDisputePage() {
         
         // Fetch FAQs with category filter for "Common Legal issues"
         const data = await fetchFAQs({
-          category: "Common Legal issues",
+          category: "Civil and Personal Issues",
           status: "published"
         });
         
