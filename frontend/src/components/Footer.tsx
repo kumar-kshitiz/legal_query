@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaLinkedin, FaFacebook, FaInstagram, FaTwitter } from 'react-icons/fa';
 import { fetchContact, type Contact } from '../lib/contact.api';
+import { fetchSocialLinks } from '../lib/links.api';
 
 export default function Footer() {
   const [contactInfo, setContactInfo] = useState<Contact | null>(null);
@@ -27,6 +28,10 @@ export default function Footer() {
     { label: 'Accessibility', path: '/' },
   ];
 
+  const ICONS = [FaLinkedin, FaFacebook, FaInstagram, FaTwitter];
+  const PLATFORM_ORDER = ["LinkedIn", "Facebook", "Instagram", "Twitter"];
+  const [links, setLinks] = useState<{ [key: string]: string }>({});
+
   // Fetch contact data for footer
   useEffect(() => {
     const loadContactData = async () => {
@@ -46,7 +51,19 @@ export default function Footer() {
       }
     };
 
+    const loadLinks = async () => {
+      const data = await fetchSocialLinks(); // Returns array of {platform,url}
+      
+      const urlMap: any = {};
+      data.forEach((item: any) => {
+        urlMap[item.platform] = item.url;
+      });
+
+      setLinks(urlMap);
+    };
+
     loadContactData();
+    loadLinks();
   }, []);
 
   return (
@@ -59,11 +76,22 @@ export default function Footer() {
             Bringing legal clarity to everyone through accessible, professional legal guidance…..
           </p>
           <div className="flex gap-6">
-            {[FaLinkedin, FaFacebook, FaInstagram, FaTwitter].map((Icon, i) => (
-              <a key={i} href="#" className="hover:scale-110 transition-transform duration-300 ease-in-out">
-                <Icon className="w-6 h-6" />
-              </a>
-            ))}
+            {ICONS.map((Icon, i) => {
+        const platform = PLATFORM_ORDER[i];
+        const url = links[platform] || "#";
+
+        return (
+          <a
+            key={platform}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:scale-110 transition-transform duration-300 ease-in-out"
+          >
+            <Icon className="w-6 h-6" />
+          </a>
+        );
+      })}
           </div>
         </div>
 
@@ -123,7 +151,9 @@ export default function Footer() {
               // Success state - dynamic contact data (USING CORRECT FIELD NAMES)
               <div className="space-y-2">
                 <p>{contactInfo.contactEmail}</p>
+                <p>{contactInfo.contactAddress}</p>
                 <p>{contactInfo.contactPhone}</p>
+                <p>{contactInfo.contactHours}</p>
                 <p>© Legal Solutions, India</p>
               </div>
             ) : (

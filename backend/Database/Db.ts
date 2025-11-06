@@ -1,8 +1,11 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
+import 'dotenv/config';
 
+const mongodb_uri=process.env.MONGODB_URI;
+const db="legalize";
 const mongodb = async function () {
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(`${mongodb_uri}/${db}`);
     console.log('connected to MongoDB');
   } catch (err) {
     console.error('MongoDB connection error:', err);

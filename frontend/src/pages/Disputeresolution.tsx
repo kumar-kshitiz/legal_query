@@ -4,12 +4,15 @@ import Footer from '../components/Footer';
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
 import { fetchFAQs, type FAQ } from '../lib/faq.api';
+import { fetchAssistances } from '../lib/assistance.api';
 
 export default function DisputeResolutionPage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [description1,setDescription1] = useState<string[]>([]);
+  const [description2,setDescription2] = useState<string[]>([]);
   const navigate = useNavigate();
   
   const handleExploreServices = () => {
@@ -44,6 +47,25 @@ export default function DisputeResolutionPage() {
       }
     };
 
+    const fetchAssistanceDescription = async() => {
+              try{
+                setLoading(true);
+                setError(null);
+        
+                const data = await fetchAssistances();
+                const filtered = data.filter(item => item.category === "Dispute Resolution");
+        
+                // Extract only description1 from filtered results
+                const description1 = filtered.map(item => item.description1);
+                const description2 = filtered.map(item => item.description2);
+                setDescription1(description1);
+                setDescription2(description2);
+              }catch(err){
+                console.error('Error fetching description:', err);
+              }
+            }
+        
+    fetchAssistanceDescription();
     fetchDisputeFAQs();
   }, []);
 
@@ -165,12 +187,13 @@ export default function DisputeResolutionPage() {
       {/* Legal Info Section */}
       <section id="About_Dispute" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
-          <p>
-            Disputes are a common part of personal, professional, and commercial life. Whether it's a disagreement over a contract, a landlord-tenant issue, family-related conflict, or a workplace matter, resolving disputes legally can often feel overwhelming. In India, the formal justice system includes civil courts, tribunals, and other legal forums, but the process can be time-consuming and expensive. To ease the burden, alternative methods like mediation, conciliation, and arbitration are increasingly being promoted for quicker, cost-effective resolutions.
-          </p>
-          <p>  
-            This platform offers guidance to help you understand your rights, options, and the legal path best suited for resolving your issue. If you are facing a dispute, whether related to property, money, employment, or any other civil matter. You can submit your query here. We will help you understand whether legal action, negotiation, or alternative resolution methods are appropriate in your case. Our aim is to make dispute resolution less intimidating and more accessible, especially for those who may not know where to begin.
-          </p>
+          {description1.map((desc, index) => (
+              <p key={index}>{desc}</p>
+          ))}
+
+          {description2.map((desc2, index2) => (
+              <p key={index2}>{desc2}</p>
+          ))}
         </div>
       </section>
 

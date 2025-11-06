@@ -2,17 +2,14 @@ import api from '../config/api';
 
 export interface Assistance {
   _id: string;
-  heading: string;
-  subheading: string;
-  description: string;
+  shortDescription: string;
+  description1:string,
+  description2:string,
   category: string;
   buttonText: string;
-  path: string;
   createdAt?: string;
   updatedAt?: string;
 }
-
-
 
 export const fetchAssistances = async (): Promise<Assistance[]> => {
   try {

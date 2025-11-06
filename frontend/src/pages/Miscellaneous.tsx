@@ -4,12 +4,15 @@ import Footer from "../components/Footer";
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
 import { fetchFAQs, type FAQ } from '../lib/faq.api';
+import { fetchAssistances } from "../lib/assistance.api";
 
 export default function StartupCompliancePage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [description1,setDescription1] = useState<string[]>([]);
+  const [description2,setDescription2] = useState<string[]>([]);
   const navigate = useNavigate();
 
   const handleExploreServices = () => {
@@ -45,7 +48,26 @@ export default function StartupCompliancePage() {
       }
     };
 
+    const fetchAssistanceDescription = async() => {
+                  try{
+                    setLoading(true);
+                    setError(null);
+            
+                    const data = await fetchAssistances();
+                    const filtered = data.filter(item => item.category === "Miscellaneous Concerns");
+            
+                    // Extract only description1 from filtered results
+                    const description1 = filtered.map(item => item.description1);
+                    const description2 = filtered.map(item => item.description2);
+                    setDescription1(description1);
+                    setDescription2(description2);
+                  }catch(err){
+                    console.error('Error fetching description:', err);
+                  }
+                }
+
     fetchMiscellaneousFAQs();
+    fetchAssistanceDescription();
   }, []);
 
   const handleRetry = () => {
@@ -188,10 +210,13 @@ export default function StartupCompliancePage() {
       {/* Info Section */}
       <section id="About_Miscellaneous" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
-          <p>
-            Not all legal concerns fit into clearly defined categories, but that doesn't make them any less important. This section is meant to cover those areas of law and legal processes that fall outside the scope of the main categories listed on the platform. Whether your issue relates to documentation like affidavits, notary, or indemnity bonds, RTI filings, name or address corrections in official records, complaints against public authorities, or any other legal formality that doesn't come under startups, civil matters, or disputes — this is the space to ask.<br></br>
-            Users can describe their issue in simple terms, and we'll help identify the legal process involved, guide them on basic steps they can take, and point them in the right direction if further help is needed. The aim is to ensure that no legal doubt goes unanswered, and people have a platform to seek clarity on even the less talked about or procedural aspects of law.
-          </p>
+          {description1.map((desc, index) => (
+              <p key={index}>{desc}</p>
+          ))}
+
+          {description2.map((desc2, index2) => (
+              <p key={index2}>{desc2}</p>
+          ))}
         </div>
       </section>
 

@@ -21,9 +21,9 @@ const App = () => (
           <Route
             path="/"
             element={
-              <ProtectedRoute>
+              // <ProtectedRoute>
                 <AdminDashboard />
-              </ProtectedRoute>
+              
             }
           />
           <Route path="*" element={<NotFound />} />

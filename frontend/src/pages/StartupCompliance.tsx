@@ -4,12 +4,15 @@ import Footer from "../components/Footer";
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
 import { fetchFAQs, type FAQ } from '../lib/faq.api';
+import { fetchAssistances } from "../lib/assistance.api";
 
 export default function StartupCompliancePage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [description1,setDescription1] = useState<string[]>([]);
+  const [description2,setDescription2] = useState<string[]>([]);
   const navigate = useNavigate();
 
   const handleExploreServices = () => {
@@ -45,7 +48,26 @@ export default function StartupCompliancePage() {
       }
     };
 
+    const fetchAssistanceDescription = async() => {
+      try{
+        setLoading(true);
+        setError(null);
+
+        const data = await fetchAssistances();
+        const filtered = data.filter(item => item.category === "Startup Compliance");
+
+        // Extract only description1 from filtered results
+        const description1 = filtered.map(item => item.description1);
+        const description2 = filtered.map(item => item.description2);
+        setDescription1(description1);
+        setDescription2(description2);
+      }catch(err){
+        console.error('Error fetching description:', err);
+      }
+    }
+
     fetchStartupFAQs();
+    fetchAssistanceDescription();
   }, []);
 
   const handleRetry = () => {
@@ -188,29 +210,15 @@ export default function StartupCompliancePage() {
       {/* Info Section */}
       <section id="About_Startup" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
-          <p>
-            Startups in India have seen rapid growth over the past decade,
-            thanks to increased innovation, digital adoption, and government
-            initiatives like the Startup India scheme. However, starting and
-            running a business involves more than just a good idea. It requires
-            careful attention to legal compliance. From choosing the right
-            structure, like a private limited company, LLP, or partnership, to
-            meeting eligibility criteria for recognition, startups must follow
-            various laws under the Companies Act, Income Tax Act, GST laws, and
-            labor regulations. Other key steps include registering the business,
-            securing licenses, protecting intellectual property, and filing
-            regular tax and company law returns.
-          </p>
-          <p>
-            Many new entrepreneurs find these legal requirements confusing and
-            challenging to manage, especially while focusing on building their
-            core business. This platform is here to help simplify that process.
-            If you have a legal query related to your startup such as company
-            registration, funding agreements, tax issues, or compliance filings,
-            you can submit it here and get clear, timely guidance. Our goal is
-            to support startups with the right legal direction, so they can stay
-            compliant and focus on growing their venture with confidence.
-          </p>
+
+          {description1.map((desc, index) => (
+              <p key={index}>{desc}</p>
+          ))}
+
+          {description2.map((desc2, index2) => (
+              <p key={index2}>{desc2}</p>
+          ))}
+
         </div>
       </section>
 

@@ -7,6 +7,15 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { fetchAssistances, type Assistance } from "../lib/assistance.api";
 import { fetchHomeContent, type HomeContent } from "../lib/home.api";
+import { fetchAboutus, type Aboutus } from "../lib/aboutus.api";
+
+const CATEGORIES = [
+  {type:"Startup Compliance", route:"/startup"},
+  {type:"Dispute Resolution",route:"/dispute"},
+  {type:"Civil and Personal",route:"/civil"},
+  {type:"Miscellaneous Concerns",route:"/miscellaneous"},
+  {type:"Legal Initiatives",route:"/initiatives"},
+];
 
 export default function LegalSolutionsPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -20,6 +29,8 @@ export default function LegalSolutionsPage() {
   const [homeLoading, setHomeLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [homeError, setHomeError] = useState<string | null>(null);
+  // const [aboutus, setAboutus] = useState<Aboutus | null>(null);
+  const [aboutus, setAboutus] = useState<Aboutus[]>([]);
 
   // Fetch assistance data when the component mounts
   useEffect(() => {
@@ -54,8 +65,22 @@ export default function LegalSolutionsPage() {
       }
     };
 
+    const fetchAboutusDescription = async() => {
+      try{
+        setIsLoading(true);
+        setError(null);
+            
+        const data = await fetchAboutus();
+        console.log(data);
+        setAboutus(data);
+      }catch(err){
+        console.error('Error fetching description:', err);
+      }
+    }
+
     loadAssistanceData();
     loadHomeContent();
+    fetchAboutusDescription();
   }, []);
 
   const scrollToAssistance = () => {
@@ -165,10 +190,14 @@ export default function LegalSolutionsPage() {
                 // Success state - dynamic content (USING CORRECT FIELD NAMES)
                 <>
                   <h1 className="text-[#242F46] font-bold text-4xl md:text-5xl lg:text-6xl leading-tight mb-10">
-                    {homeContent.heading}
+                    {homeContent?.heading?.length > 45 
+                     ?homeContent?.heading.slice(0,45)
+                     :homeContent?.heading}
                   </h1>
                   <p className="text-[#242F46] opacity-50 text-base md:text-lg mb-12">
-                    {homeContent.subHeading}
+                    {homeContent?.subHeading?.length > 200
+                     ?homeContent?.subHeading.slice(0,200)
+                     :homeContent?.subHeading}
                   </p>
                   <div className="flex flex-nowrap gap-4">
                     <Button
@@ -289,20 +318,23 @@ export default function LegalSolutionsPage() {
                     <Card className="w-80 md:w-96 h-auto rounded-[27px] bg-gradient-to-b from-[rgba(0,157,247,0.60)] to-[rgba(0,33,52,0.79)] shadow-[0_4px_15.7px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.35)] transition-all duration-300">
                       <CardContent className="p-6 font-['Kumbh_Sans'] font-semibold">
                         <h3 className="font-semibold text-white text-xl md:text-2xl lg:text-5xl mb-4 leading-none">
-                          {item.heading}
+                          {item.category}
                         </h3>
-                        <p className="font-normal text-white opacity-75 text-sm md:text-base mb-6 line-clamp-2">
-                          {item.description}
+                        <p className="font-normal text-white opacity-75 text-sm md:text-base mb-6 line-clamp-3">
+                          {item.shortDescription}
                         </p>
                         <Button
                           variant="secondary"
-                          className="w-full text-white text-sm md:text-base py-3 hover:bg-blue-700 transition-colors duration-200"
-                          onClick={() => item.path && navigate(item.path)}
-                          disabled={!item.path}
+                          className="w-full text-white text-sm md:text-base py-3 hover:bg-blue-700 transition-colors duration-200 line-clamp-1"
+                          onClick={() => {
+                                    const category = CATEGORIES.find((c) => c.type === item.category);
+                                    if (category) navigate(category.route);
+                          }}
                         >
                           {item.buttonText || "Learn More"}
                         </Button>
                       </CardContent>
+                      
                     </Card>
                   </div>
                 ))
@@ -361,10 +393,7 @@ export default function LegalSolutionsPage() {
                 About Our Platform
               </h2>
               <p className="text-black md:text-white md:opacity-70 text-base sm:text-lg md:text-[20px] leading-relaxed">
-                Our platform provides accessible legal resources, guidance, and
-                support for individuals, startups, and vulnerable populations,
-                while also serving as a practical learning environment for law
-                students.
+                {aboutus[0]?.shortDescription}
               </p>
               <div className="flex items-center gap-2 md:gap-3">
                 <Button

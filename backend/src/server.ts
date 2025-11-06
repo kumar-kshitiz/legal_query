@@ -13,6 +13,7 @@ import analyticsRoutes from "../routes/analytics.routes";
 import homeContentRoutes from "../routes/home.route";
 import assistanceControllerRoutes from "../routes/assistance.route";
 import contactUsRoutes from "../routes/contact.route";
+import socialLinksRoutes from "../routes/links.route";
 import mongodb from "../Database/Db";
 import { setupChatSocket } from "../Config/socketserver"
 import dotenv from "dotenv";
@@ -52,18 +53,19 @@ app.get("/", (req, res) => {
 });
 
 app.use("/auth", authRoutes);
-app.use("/queries", verifyToken, adminRoutes);
-app.use("/api/queries", verifyToken,  queryRoutes);
-app.use("/api/articles", verifyToken,  articleRoutes);
-app.use("/api/faqs", verifyToken, faqRoutes);
-app.use("/api/media", verifyToken,  mediaRoutes);
-app.use("/api/pages", verifyToken,  pageRoutes);
-app.use("/api/abouts", verifyToken,  aboutRoutes);
-app.use("/api/analytics", verifyToken,  analyticsRoutes);
-app.use("/api/home", verifyToken,  homeContentRoutes);
-app.use("/api/assistance", verifyToken, assistanceControllerRoutes);
-app.use("/api/contactus",verifyToken, contactUsRoutes);
-app.use("/api/user",verifyToken, adminRoutes);
+app.use("/queries",  adminRoutes);
+app.use("/api/queries",   queryRoutes);
+app.use("/api/articles",   articleRoutes);
+app.use("/api/faqs",  faqRoutes);
+app.use("/api/media",   mediaRoutes);
+app.use("/api/pages",   pageRoutes);
+app.use("/api/abouts",   aboutRoutes);
+app.use("/api/analytics",   analyticsRoutes);
+app.use("/api/home",   homeContentRoutes);
+app.use("/api/assistance",  assistanceControllerRoutes);
+app.use("/api/contactus", contactUsRoutes);
+app.use("/api/user", adminRoutes);
+app.use("/api/links", socialLinksRoutes);
 
 const httpServer = http.createServer(app);
 const server = setupChatSocket(httpServer);

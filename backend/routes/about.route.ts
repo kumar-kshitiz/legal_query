@@ -1,7 +1,6 @@
 import express from "express";
 import {
-  getAbouts,
-  getAboutById,
+  getAbout,
   createAbout,
   updateAbout,
   deleteAbout,
@@ -9,8 +8,7 @@ import {
 
 const router = express.Router();
 
-router.get("/", getAbouts);              // Get all About sections
-router.get("/:id", getAboutById);        // Get About by ID
+router.get("/", getAbout);              
 router.post("/", createAbout);           // Create new About
 router.put("/:id", updateAbout);         // Update About by ID
 router.delete("/:id", deleteAbout);      // Delete About by ID

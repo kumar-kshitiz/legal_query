@@ -4,12 +4,15 @@ import Footer from '../components/Footer';
 import { Button } from '../components/ui/Button';
 import { useNavigate } from "react-router-dom";
 import { fetchFAQs, type FAQ } from '../lib/faq.api';
+import { fetchAssistances } from '../lib/assistance.api';
 
 export default function CivilDisputePage() {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [description1,setDescription1] = useState<string[]>([]);
+  const [description2,setDescription2] = useState<string[]>([]);
   const navigate = useNavigate();
 
   // Fetch FAQs from API
@@ -34,7 +37,27 @@ export default function CivilDisputePage() {
       }
     };
 
+    const fetchAssistanceDescription = async() => {
+          try{
+            setLoading(true);
+            setError(null);
+    
+            const data = await fetchAssistances();
+            const filtered = data.filter(item => item.category === "Civil and Personal");
+    
+            // Extract only description1 from filtered results
+            const description1 = filtered.map(item => item.description1);
+            const description2 = filtered.map(item => item.description2);
+            setDescription1(description1);
+            setDescription2(description2);
+          }catch(err){
+            console.error('Error fetching description:', err);
+          }
+        }
+    
+
     fetchCivilFAQs();
+    fetchAssistanceDescription();
   }, []);
 
   const handleExploreServices = () => {
@@ -176,12 +199,13 @@ export default function CivilDisputePage() {
       {/* Legal Info Section */}
       <section id="About_Civil" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7 px] p-6 rounded-xl text-white leading-relaxed space-y-4">
-          <p>
-           Legal issues related to personal or civil matters can often feel overwhelming, especially when you are not sure where to begin. Be it problems with a landlord, confusion over property division, disagreements within a family, or concerns around marriage and divorce. These situations affect day-to-day life and peace of mind. People often hesitate to seek help either because they don't know what their rights are or because the legal process seems too complicated and distant. That's where this platform steps in. We help to break down the legal complexities and offer you a space to ask questions freely and without judgment.
-          </p>
-          <p>
-            Through this section, you can get help with a range of civil and personal concerns such as inheritance, maintenance, domestic issues, consumer complaints, and more. You don't need to know legal terms or procedures just explain your issue in your own words. Our team will go through your query and give you clear, practical guidance on what steps you can take next. Whether it's just understanding your rights or figuring out if you need to go further, this platform is here to support you in taking that first step with confidence.
-          </p>
+          {description1.map((desc, index) => (
+              <p key={index}>{desc}</p>
+          ))}
+
+          {description2.map((desc2, index2) => (
+              <p key={index2}>{desc2}</p>
+          ))}
         </div>
       </section>
 

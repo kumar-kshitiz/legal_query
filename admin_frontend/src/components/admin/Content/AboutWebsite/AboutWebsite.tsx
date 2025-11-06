@@ -6,197 +6,215 @@ import {
   CardTitle,
   CardDescription,
   Button,
+  Label,
   Input,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  Plus,
-  Edit,
-  Trash2,
+  Textarea,
 } from "@/components/ui/index";
-import AboutForm from "./AboutForm";
+
+import { Plus, Edit, Trash2 } from "lucide-react";
+import axios from "axios";
+import { API_URL } from "@/config/api";
 
 type About = {
   _id?: string;
-  title: string;
-  subtitle?: string;
-  content: string;
-  imageUrl?: string;
-  lastUpdated?: string;
+  shortDescription: string;
+  description1: string;
+  description2: string;
 };
 
-const emptyAbout: About = {
-  title: "",
-  subtitle: "",
-  content: "",
-  imageUrl: "",
-};
+export default function AboutSection() {
+  const [about, setAbout] = useState<About | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
-import { API_URL } from "@/config/api";
+  // Form states
+  const [shortDescription, setShortDescription] = useState("");
+  const [description1, setDescription1] = useState("");
+  const [description2, setDescription2] = useState("");
 
-export default function AboutWebsite(){
-    const [abouts, setAbouts] = useState<About[]>([]);
-    const [aboutDialog, setAboutDialog] = useState<{
-        open: boolean;
-        about?: About;
-    }>({ open: false });
-    const [aboutSearch, setAboutSearch] = useState("");
-    const [loadingAbouts, setLoadingAbouts] = useState(false);
+  // Fetch About section
+  useEffect(() => {
+    const fetchAbout = async () => {
+      try {
+        const res = await axios.get(`${API_URL}/abouts`);
 
-    useEffect(() => {
-    setLoadingAbouts(true);
-    const params = [];
-    if (aboutSearch) params.push(`search=${encodeURIComponent(aboutSearch)}`);
-    fetch(`${API_URL}/abouts${params.length ? "?" + params.join("&") : ""}`)
-      .then((res) => res.json())
-      .then(setAbouts)
-      .finally(() => setLoadingAbouts(false));
-  }, [aboutSearch]);
+        // Backend returns array → pick the first entry
+        const data = Array.isArray(res.data) ? res.data[0] : res.data;
 
-  //About CRUD
-  const handleSaveAbout = (about: About) => {
-    const method = about._id ? "PUT" : "POST";
-    const url = about._id
-      ? `${API_URL}/abouts/${about._id}`
-      : `${API_URL}/abouts`;
-    fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(about),
-    }).then(() => {
-      setAboutDialog({ open: false });
-      setLoadingAbouts(true);
-      fetch(`${API_URL}/abouts`)
-        .then((res) => res.json())
-        .then(setAbouts)
-        .finally(() => setLoadingAbouts(false));
-    });
+        if (data) {
+          setAbout(data);
+          setShortDescription(data.shortDescription);
+          setDescription1(data.description1);
+          setDescription2(data.description2);
+        } else {
+          setAbout(null);
+        }
+      } catch (err) {
+        console.error("Failed to fetch About section:", err);
+      }
+    };
+
+    fetchAbout();
+  }, []);
+
+  // Save or Update
+  const saveAboutSection = async () => {
+    try {
+      let res;
+
+      if (about?._id) {
+        res = await axios.put(`${API_URL}/abouts/${about._id}`, {
+          shortDescription,
+          description1,
+          description2,
+        });
+      } else {
+        res = await axios.post(`${API_URL}/abouts`, {
+          shortDescription,
+          description1,
+          description2,
+        });
+      }
+
+      // Re-fetch because backend returns array
+      const refetch = await axios.get(`${API_URL}/abouts`);
+      const updated = Array.isArray(refetch.data) ? refetch.data[0] : refetch.data;
+
+      setAbout(updated);
+      setIsEditing(false);
+    } catch (err) {
+      console.error("Failed to save About section:", err);
+    }
   };
 
-  const handleDeleteAbout = (id: string) => {
-    fetch(`${API_URL}/abouts/${id}`, { method: "DELETE" }).then(() =>
-      setAbouts(abouts.filter((a) => a._id !== id))
-    );
+  // Delete section
+  const deleteAboutSection = async () => {
+    if (!about?._id) {
+      setAbout(null);
+      return;
+    }
+
+    try {
+      await axios.delete(`${API_URL}/abouts/${about._id}`);
+      setAbout(null);
+    } catch (err) {
+      console.error("Failed to delete About section:", err);
+    }
   };
 
-  return(
-    <>
-        <Card>
-            <CardHeader>
-              <CardTitle>About Website Management</CardTitle>
-              <CardDescription>
-                Manage your website's About page sections (mission, vision,
-                etc).
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex justify-between">
-                  <Input
-                    placeholder="Search About..."
-                    className="max-w-sm"
-                    value={aboutSearch}
-                    onChange={(e) => setAboutSearch(e.target.value)}
-                  />
-                  <Button
-                    onClick={() =>
-                      setAboutDialog({ open: true, about: emptyAbout })
-                    }
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add About Section
-                  </Button>
-                </div>
-                {loadingAbouts ? (
-                  <p>Loading...</p>
-                ) : (
-                  <div className="space-y-2">
-                    {abouts.map((about) => (
-                      <div
-                        key={about._id}
-                        className="flex items-center justify-between p-4 border rounded-lg"
-                      >
-                        <div>
-                          <h4 className="font-medium">{about.title}</h4>
-                          {about.subtitle && (
-                            <div className="text-xs text-gray-500">
-                              {about.subtitle}
-                            </div>
-                          )}
-                          <div className="text-sm text-gray-600 line-clamp-2">
-                            {about.content}
-                          </div>
-                          {about.imageUrl && (
-                            <img
-                              src={about.imageUrl}
-                              alt={about.title}
-                              className="h-10 w-10 object-cover mt-1 rounded"
-                            />
-                          )}
-                          <p className="text-xs text-gray-500 mt-1">
-                            Last updated:{" "}
-                            {about.lastUpdated
-                              ? new Date(about.lastUpdated).toLocaleDateString()
-                              : ""}
-                          </p>
-                        </div>
-                        <div className="flex space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              setAboutDialog({ open: true, about })
-                            }
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDeleteAbout(about._id!)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-          {/* --- ABOUT DIALOG --- */}
-          <Dialog
-            open={aboutDialog.open}
-            onOpenChange={(v) =>
-              setAboutDialog({ open: v, about: aboutDialog.about })
-            }
-          >
-            <DialogContent className="max-w-4xl">
-              <DialogHeader>
-                <DialogTitle>
-                  {aboutDialog.about?._id
-                    ? "Edit About Section"
-                    : "New About Section"}
-                </DialogTitle>
-                <DialogDescription>
-                  {aboutDialog.about?._id
-                    ? "Edit about section content"
-                    : "Add a new about section"}
-                </DialogDescription>
-              </DialogHeader>
-              {aboutDialog.about && (
-                <AboutForm
-                  initial={aboutDialog.about}
-                  onSave={handleSaveAbout}
-                  onCancel={() => setAboutDialog({ open: false })}
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>About Section</CardTitle>
+        <CardDescription>Manage About page content</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {!about ? (
+            // Create new About Section
+            <div className="space-y-4">
+              <div>
+                <Label>Short Description</Label>
+                <Input
+                  placeholder="Enter short intro text"
+                  value={shortDescription}
+                  onChange={(e) => setShortDescription(e.target.value)}
                 />
-              )}
-            </DialogContent>
-          </Dialog>
-    </>
-  )
+              </div>
 
+              <div>
+                <Label>Description 1</Label>
+                <Textarea
+                  placeholder="Write first detailed paragraph..."
+                  value={description1}
+                  onChange={(e) => setDescription1(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <Label>Description 2</Label>
+                <Textarea
+                  placeholder="Write second detailed paragraph..."
+                  value={description2}
+                  onChange={(e) => setDescription2(e.target.value)}
+                />
+              </div>
+
+              <Button onClick={saveAboutSection}>
+                <Plus className="h-4 w-4 mr-2" />
+                Save About Section
+              </Button>
+            </div>
+          ) : (
+            // View or Edit existing About info
+            <div className="border rounded-lg p-6 space-y-4 bg-muted">
+              {isEditing ? (
+                // Editing Mode
+                <div className="space-y-4">
+                  <div>
+                    <Label>Short Description</Label>
+                    <Input
+                      value={shortDescription}
+                      onChange={(e) => setShortDescription(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Description 1</Label>
+                    <Textarea
+                      value={description1}
+                      onChange={(e) => setDescription1(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Description 2</Label>
+                    <Textarea
+                      value={description2}
+                      onChange={(e) => setDescription2(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="flex space-x-2">
+                    <Button onClick={saveAboutSection}>Save Changes</Button>
+                    <Button variant="outline" onClick={() => setIsEditing(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                // View Mode
+                <div className="space-y-4">
+                  <div>
+                    <Label className="text-muted-foreground">Short Description</Label>
+                    <p className="font-medium mt-1">{about.shortDescription}</p>
+                  </div>
+
+                  <div>
+                    <Label className="text-muted-foreground">Description 1</Label>
+                    <p className="mt-1">{about.description1}</p>
+                  </div>
+
+                  <div>
+                    <Label className="text-muted-foreground">Description 2</Label>
+                    <p className="mt-1">{about.description2}</p>
+                  </div>
+
+                  <div className="flex space-x-2">
+                    <Button variant="outline" onClick={() => setIsEditing(true)}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit
+                    </Button>
+                    <Button variant="outline" onClick={deleteAboutSection}>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }

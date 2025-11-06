@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -6,184 +6,208 @@ import {
   CardTitle,
   CardDescription,
   Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  Plus,
-  Badge,
-  Edit,
-  Trash2,
+  Label,
+  Input,
 } from "@/components/ui/index";
 
-import AssistanceForm, { Assistance } from "./AssistanceForm";
+import { Edit, Plus, X, Save } from "lucide-react";
 import axios from "axios";
 import { API_URL } from "@/config/api";
 
-const ALL_CATEGORIES = ["Startup Compliance", 
-                        "Legal Aid & Access", 
-                        "Dispute Resolution", 
-                        "Common Legal Issues", 
-                        "Some Miscellaneous", 
-                        "Legal Initiatives"];
-
-export default function AssistanceManager() {
- const emptyAssistance: Assistance = {
-  heading: "",
-  subheading: "",
-  description: "",
-  category: "",
-  buttonText: "", 
-  path: "",       
+type Assistance = {
+  _id?: string;
+  category: string;
+  shortDescription: string;   // ✅ renamed
+  description1: string;       // ✅ new
+  description2: string;       // ✅ new
+  buttonText: string;
 };
 
-  const [assistances, setAssistances] = useState<Assistance[]>([]);
-  const [assistanceDialog, setAssistanceDialog] = useState<{
-    open: boolean;
-    assistance: Assistance;
-  }>({
-    open: false,
-    assistance: emptyAssistance,
-  });
+const CATEGORIES = [
+  "Startup Compliance",
+  "Dispute Resolution",
+  "Civil and Personal",
+  "Miscellaneous Concerns",
+  "Legal Initiatives",
+];
 
-  // --- Fetch all assistance data ---
+export default function AssistancePage() {
+  const [assistanceList, setAssistanceList] = useState<Assistance[]>([]);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [formData, setFormData] = useState<{
+    [key: string]: { shortDescription: string; description1: string; description2: string; buttonText: string };
+  }>({});
+
   useEffect(() => {
-    const fetchAssistances = async () => {
+    const fetchAssistance = async () => {
       try {
         const res = await axios.get(`${API_URL}/assistance`);
-        if (res.data) setAssistances(res.data);
+        setAssistanceList(res.data || []);
+
+        const mapped: any = {};
+        res.data.forEach((item: Assistance) => {
+          mapped[item.category] = {
+            shortDescription: item.shortDescription,
+            description1: item.description1,
+            description2: item.description2,
+            buttonText: item.buttonText,
+          };
+        });
+        setFormData(mapped);
       } catch (err) {
-        console.error("Failed to fetch assistances:", err);
+        console.log("Failed to fetch assistance sections");
       }
     };
-    fetchAssistances();
+
+    fetchAssistance();
   }, []);
 
-  // --- Save or update assistance ---
-  const handleSaveAssistance = async (assistance: Assistance) => {
+  const saveSection = async (category: string) => {
+    const existing = assistanceList.find((item) => item.category === category);
+
+    const payload = {
+      category,
+      shortDescription: formData[category]?.shortDescription || "",
+      description1: formData[category]?.description1 || "",
+      description2: formData[category]?.description2 || "",
+      buttonText: formData[category]?.buttonText || "",
+    };
+
     try {
       let res;
-      if (assistance._id) {
-        res = await axios.put(`${API_URL}/assistance/${assistance._id}`, assistance);
-        setAssistances((prev) =>
-          prev.map((a) => (a._id === assistance._id ? res.data : a))
+      if (existing) {
+        res = await axios.put(`${API_URL}/assistance/${existing._id}`, payload);
+        setAssistanceList((prev) =>
+          prev.map((item) => (item.category === category ? res.data : item))
         );
       } else {
-        // Create new
-        res = await axios.post(`${API_URL}/assistance`, assistance);
-        setAssistances((prev) => [...prev, res.data]);
+        res = await axios.post(`${API_URL}/assistance`, payload);
+        setAssistanceList((prev) => [...prev, res.data]);
       }
+
+      setEditingIndex(null);
     } catch (err) {
-      console.error("Failed to save assistance:", err);
-    } finally {
-      setAssistanceDialog({ open: false, assistance: emptyAssistance });
+      console.error("Failed to save assistance section:", err);
     }
   };
-
-  // --- Delete assistance ---
-  const handleDeleteAssistance = async (_id?: string) => {
-    if (!_id) return;
-    try {
-      await axios.delete(`${API_URL}/assistance/${_id}`);
-      setAssistances((prev) => prev.filter((a) => a._id !== _id));
-    } catch (err) {
-      console.error("Failed to delete assistance:", err);
-    }
-  };
-
-  // --- Get available categories ---
-  const availableCategories = ALL_CATEGORIES.filter(
-    (c) =>
-      !assistances.some(
-        (a) => a.category === c && a._id !== assistanceDialog.assistance._id
-      )
-  );
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Service Description Management</CardTitle>
-          <CardDescription>Add and manage service descriptions</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex justify-between">
-              <Button
-                onClick={() =>
-                  setAssistanceDialog({ open: true, assistance: emptyAssistance })
-                }
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Service
-              </Button>
-            </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Assistance Sections</CardTitle>
+        <CardDescription>Manage 5 assistance categories</CardDescription>
+      </CardHeader>
 
-            <div className="space-y-2">
-              {assistances.map((a) => (
-                <div
-                  key={a._id}
-                  className="flex items-center justify-between p-4 border rounded-lg"
-                >
-                  <div>
-                    <h4 className="font-medium">{a.heading}</h4>
-                    <div className="text-sm text-gray-600">{a.subheading}</div>
-                    <div className="text-xs text-gray-500">{a.description}</div>
-                    <Badge variant="outline" className="mt-1">
-                      {a.category}
-                    </Badge>
-                  </div>
-                  <div className="flex space-x-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        setAssistanceDialog({ open: true, assistance: a })
-                      }
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDeleteAssistance(a._id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <CardContent>
+        <div className="space-y-6">
+          {CATEGORIES.map((category, index) => {
+            const isEditing = editingIndex === index;
+            const existingData = formData[category];
 
-      {/* --- ASSISTANCE DIALOG --- */}
-      <Dialog
-        open={assistanceDialog.open}
-        onOpenChange={(v) =>
-          setAssistanceDialog({
-            open: v,
-            assistance: v ? assistanceDialog.assistance : emptyAssistance,
-          })
-        }
-      >
-        <DialogContent className="max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>
-              {assistanceDialog.assistance._id ? "Edit Service" : "Add New Service"}
-            </DialogTitle>
-          </DialogHeader>
-          <AssistanceForm
-            initial={assistanceDialog.assistance}
-            onSave={handleSaveAssistance}
-            onCancel={() =>
-              setAssistanceDialog({ open: false, assistance: emptyAssistance })
-            }
-            categories={availableCategories}
-          />
-        </DialogContent>
-      </Dialog>
-    </>
+            return (
+              <div key={category} className="border rounded-lg p-4 bg-muted space-y-3">
+                {isEditing ? (
+                  <div className="space-y-3">
+                    <Label>Category</Label>
+                    <p className="font-semibold">{category}</p>
+
+                    <div>
+                      <Label>Short Description</Label>
+                      <Input
+                        placeholder="Enter short description"
+                        value={existingData?.shortDescription || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [category]: { ...existingData, shortDescription: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Description 1</Label>
+                      <Input
+                        placeholder="Enter description 1"
+                        value={existingData?.description1 || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [category]: { ...existingData, description1: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Description 2</Label>
+                      <Input
+                        placeholder="Enter description 2"
+                        value={existingData?.description2 || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [category]: { ...existingData, description2: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Button Text</Label>
+                      <Input
+                        placeholder="Enter button text"
+                        value={existingData?.buttonText || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [category]: { ...existingData, buttonText: e.target.value },
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div className="flex gap-2 mt-2">
+                      <Button onClick={() => saveSection(category)}>
+                        <Save className="h-4 w-4 mr-2" /> Save
+                      </Button>
+                      <Button variant="outline" onClick={() => setEditingIndex(null)}>
+                        <X className="h-4 w-4 mr-2" /> Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <p className="font-semibold">{category}</p>
+                      {existingData?.shortDescription ? (
+                        <>
+                          <p className="text-sm mt-1">{existingData.shortDescription}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Desc1: {existingData.description1}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Desc2: {existingData.description2}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Button: {existingData.buttonText}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm italic text-muted-foreground">No data added</p>
+                      )}
+                    </div>
+
+                    <Button variant="outline" onClick={() => setEditingIndex(index)}>
+                      <Edit className="h-4 w-4 mr-2" /> {existingData?.shortDescription ? "Edit" : "Add"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -17,10 +17,10 @@ export default function Navbar() {
 
   const helpDropdown = [
     { label: 'Startup Compliance', path: '/startup' },
-    { label: 'Legal Aid & Access', path: '/dispute' },
     { label: 'Dispute Resolution', path: '/dispute' },
-    { label: 'Common Legal Issues', path: '/civil' },
+    { label: 'Civil and Personal Issues', path: '/civil' },
     { label: 'Miscellaneous', path: '/miscellaneous' },
+    // { label: 'Legal Aid & Access', path: '/dispute' },
     { label: 'Legal Initiatives', path: '/initiatives' },
   ];
 

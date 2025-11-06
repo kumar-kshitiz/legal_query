@@ -1,12 +1,11 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import FAQs from "./Content/FAQs/Faq";
-import Articles from "./Content/Articles/Articles";
-import CreatePages from "./Content/CreatePages/CreatePages";
 import AboutWebsite from "./Content/AboutWebsite/AboutWebsite";
 import Home from "./Content/Home/Home";
 import Assistance from "./Content/Assistance/Assistance";
 import Contactus from "./Content/ContactUs/ContactUs";
+import SocialLinks from "./Content/SocialLinks/SocialLinks";
 
 export default function ContentManagement() {
    
@@ -16,12 +15,11 @@ export default function ContentManagement() {
       <Tabs defaultValue="home" className="space-y-4">
         <TabsList>
           <TabsTrigger value="home">Home</TabsTrigger>
-          <TabsTrigger value="articles">Articles</TabsTrigger>
           <TabsTrigger value="assistance">Assistance</TabsTrigger>
           <TabsTrigger value="faqs">FAQs</TabsTrigger>
-          <TabsTrigger value="pages">Pages</TabsTrigger>
           <TabsTrigger value="about">About Website</TabsTrigger>
           <TabsTrigger value="contactus">Contact Us</TabsTrigger>
+          <TabsTrigger value="sociallinks">Social Links</TabsTrigger>
         </TabsList>
 
         {/* === HOME === */}
@@ -29,10 +27,6 @@ export default function ContentManagement() {
           <Home/>
         </TabsContent>
 
-        {/* === ARTICLES === */}
-        <TabsContent value="articles" className="space-y-4">
-          <Articles/>
-        </TabsContent>
 
         {/* === ASSISTANCE === */}
         <TabsContent value="assistance" className="space-y-4">
@@ -44,10 +38,6 @@ export default function ContentManagement() {
            <FAQs/>
         </TabsContent>
 
-        {/* === PAGES === */}
-        <TabsContent value="pages" className="space-y-4">
-          <CreatePages/>
-        </TabsContent>
 
         {/* === ABOUT === */}
         <TabsContent value="about" className="space-y-4">
@@ -57,6 +47,10 @@ export default function ContentManagement() {
         {/* === CONTACT US === */}
         <TabsContent value="contactus" className="space-y-4">
           <Contactus/>
+        </TabsContent>
+
+        <TabsContent value="sociallinks" className="space-y-4">
+          <SocialLinks/>
         </TabsContent>
 
       </Tabs>
