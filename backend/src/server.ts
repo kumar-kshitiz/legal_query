@@ -19,6 +19,7 @@ import { setupChatSocket } from "../Config/socketserver"
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import { verifyToken } from '../middlewares/verifytoken';
+import {User} from "../models/user.model";
 dotenv.config();
 
 
@@ -33,6 +34,9 @@ dotenv.config();
 (async () => {
   await mongodb();
 })();
+
+
+
 
 const app: Application = express();
 
@@ -52,8 +56,8 @@ app.get("/", (req, res) => {
   res.json({ message: "Working" });
 });
 
-app.use("/auth", authRoutes);
-app.use("/queries",  adminRoutes);
+
+app.use("/api/auth", authRoutes);
 app.use("/api/queries",   queryRoutes);
 app.use("/api/articles",   articleRoutes);
 app.use("/api/faqs",  faqRoutes);

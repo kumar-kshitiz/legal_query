@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import  { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import { FaSearch, FaChevronDown } from "react-icons/fa";
+import { fetchQueries } from "../lib/query.api";
+import type { QueryItem } from "../lib/query.api";
 
 const UserDashboard = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -8,41 +10,64 @@ const UserDashboard = () => {
   const [sortOrder, setSortOrder] = useState("desc");
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
   const [showSortDropdown, setShowSortDropdown] = useState(false);
+  const [queries, setQueries] = useState<QueryItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const queries = [
-    { question: "What are the steps to file for a patent?", date: "2023-12-01", status: "In Progress" },
-    { question: "How to handle a dispute with a landlord?", date: "2023-11-05", status: "Completed" },
-    { question: "What are the implications of signing a non-disclosure agreement?", date: "2023-10-10", status: "Awaiting Response" },
-    { question: "Can I sue a contractor for breach of contract?", date: "2023-09-22", status: "In Progress" },
-    { question: "What are the legal requirements for starting a small business?", date: "2023-08-15", status: "Completed" },
-  ];
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchQueries();
+        if (mounted) setQueries(data || []);
+      } catch (err: any) {
+        setError(err?.response?.data?.message || err?.message || "Failed to load queries");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    load();
+    return () => { mounted = false; };
+  }, []);
 
   const getStatusColor = (status: string): string => {
     switch (status) {
-      case "Completed":
+      case "answered":
         return "text-green-600";
-      case "In Progress":
+      case "in progress":
         return "text-blue-600";
-      case "Awaiting Response":
+      case "pending":
         return "text-orange-600";
+      case "closed":
+        return "text-gray-500";
       default:
         return "text-gray-600";
     }
   };
 
+  const statusOptions = [
+    { key: "All", label: "All" },
+    { key: "pending", label: "Awaiting Response" },
+    { key: "in progress", label: "In Progress" },
+    { key: "answered", label: "Completed" },
+    { key: "closed", label: "Closed" },
+  ];
+
   const filteredQueries = queries
     .filter((q) => {
-      const matchesSearch = q.question.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = q.question?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === "All" || q.status === statusFilter;
       return matchesSearch && matchesStatus;
     })
     .sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
+      const dateA = new Date(a.createdAt || a.updatedAt || 0).getTime();
+      const dateB = new Date(b.createdAt || b.updatedAt || 0).getTime();
       return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
     });
 
-  const statuses = ["All", "Completed", "In Progress", "Awaiting Response"];
+  const statuses = statusOptions;
 
   return (
     <Layout activeTab="Dashboard">
@@ -81,16 +106,16 @@ const UserDashboard = () => {
             </button>
             {showStatusDropdown && (
               <div className="absolute top-full left-0 mt-2 w-full sm:w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
-                {statuses.map((status) => (
+                {statuses.map((s) => (
                   <button
-                    key={status}
+                    key={s.key}
                     onClick={() => {
-                      setStatusFilter(status);
+                      setStatusFilter(s.key);
                       setShowStatusDropdown(false);
                     }}
                     className="w-full text-left px-4 py-2 hover:bg-gray-50 text-gray-700 text-sm sm:text-base"
                   >
-                    {status}
+                    {s.label}
                   </button>
                 ))}
               </div>
@@ -166,24 +191,28 @@ const UserDashboard = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {filteredQueries.map((q, i) => (
-                  <tr
-                    key={i}
-                    className="hover:bg-gray-50 transition-colors align-middle"
-                  >
+                {loading && (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-sm text-gray-500">Loading queries...</td>
+                  </tr>
+                )}
+                {error && (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-sm text-red-600">{error}</td>
+                  </tr>
+                )}
+                {!loading && !error && filteredQueries.map((q) => (
+                  <tr key={q._id} className="hover:bg-gray-50 transition-colors align-middle">
                     <td className="py-3 px-4 sm:px-6 text-gray-900">
-                      {q.question}
+                      <div className="font-medium">{q.subject || q.question}</div>
+                      <div className="text-sm text-gray-500 mt-1">{q.question}</div>
                     </td>
                     <td className="py-3 px-4 sm:px-8 text-gray-600 whitespace-nowrap">
-                      {q.date}
+                      {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "-"}
                     </td>
                     <td className="py-3 px-4 sm:px-8">
-                      <span
-                        className={`inline-block text-xs sm:text-sm font-medium bg-gray-100 px-3 py-1 rounded-xl ${getStatusColor(
-                          q.status
-                        )}`}
-                      >
-                        {q.status}
+                      <span className={`inline-block text-xs sm:text-sm font-medium bg-gray-100 px-3 py-1 rounded-xl ${getStatusColor(q.status)}`}>
+                        {statusOptions.find(s => s.key === q.status)?.label || q.status}
                       </span>
                     </td>
                     <td className="py-3 px-4 sm:px-6">

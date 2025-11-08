@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
-import GoogleRedirect from "@/components/admin/googlecallback";
 import ProtectedRoute from "./components/admin/protectedroute";
 
 const queryClient = new QueryClient();
@@ -28,7 +27,6 @@ const App = () => (
           />
           <Route path="*" element={<NotFound />} />
           <Route path="/login" element={<AdminLogin />} />
-          <Route path="/auth/google/success" element={<GoogleRedirect />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
