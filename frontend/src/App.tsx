@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import ScrollToTop from './components/ScrollToTop';
 import Disclaimer from './pages/DisclaimerPage';
 import LegalSolutionsPage from './pages/LegalSolutionsPage';
@@ -14,6 +14,7 @@ import SignupPage from './pages/SignupPage';
 import ProfilePage from './pages/ProfilePage';
 import UserDashboard from './pages/UserDashboard';
 import UserQuery from './pages/UserQuery';
+import GoogleCallback from './pages/GoogleCallback';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -45,7 +46,8 @@ function App() {
         <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/Profile" element={<ProfilePage />} />
+        <Route path="/auth/google/success/*" element={<GoogleCallback />} />
+       <Route path="/profile" element={<ProfilePage />} />
         <Route path="/UserDashboard" element={<UserDashboard />} />
         <Route path="/UserQuery" element={<UserQuery />} />
       </Routes>

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import { User } from "../../models/user.model";
 import bcrypt from "bcrypt";
 
@@ -19,6 +20,28 @@ export const getUserById = async (req: Request, res: Response) => {
   try {
     const user = await User.findById(req.params.id).select("-password");
     if (!user)  res.status(404).json({ error: "User not found" });
+
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : "Server error" });
+  }
+};
+
+// Get current authenticated user (from token)
+interface AuthRequest extends Request {
+  user?: any;
+}
+
+export const getCurrentUser = async (req: AuthRequest, res: Response) => {
+  try {
+    const decoded = req.user;
+    console.log("decoded token:", decoded);
+    const userId = decoded?.userId || decoded?.id || decoded?._id;
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const user = await User.findById(userId).select("-password");
+    if (!user) return res.status(404).json({ error: "User not found" });
 
     res.json(user);
   } catch (err) {
@@ -54,33 +77,45 @@ export const createUser = async (req: Request, res: Response) => {
   }
 };
 
-// Update a user
-export const updateUser = async (req: Request, res: Response) => {
+// Update user profile or password
+export const updateUser = async (req: any, res: Response) => {
   try {
+    const userId = req.user?.userId || req.params.id; 
     const { currentPassword, newPassword, ...updateData } = req.body;
 
-    const user = await User.findById(req.params.id);
-    if (!user)  res.status(404).json({ error: "User not found" });
+    const user = await User.findById(userId).select("+password");
+    if (!user) return res.status(404).json({ error: "User not found" });
 
-    // Handle password update
     if (newPassword) {
-      if (!currentPassword)  res.status(400).json({ error: "Current password is required" });
+      if (!currentPassword) {
+        return res.status(400).json({ error: "Current password is required" });
+      }
 
       const isMatch = await bcrypt.compare(currentPassword, user.password);
-      if (!isMatch)  res.status(400).json({ error: "Current password is incorrect" });
+      if (!isMatch) {
+        return res.status(400).json({ error: "Current password is incorrect" });
+      }
 
       updateData.password = await bcrypt.hash(newPassword, SALT_ROUNDS);
     }
 
+    const allowedFields = ["fullName", "email", "role", "status", "password"];
+    const safeData = Object.fromEntries(
+      Object.entries(updateData).filter(([key]) => allowedFields.includes(key))
+    );
+
     const updatedUser = await User.findByIdAndUpdate(
-      req.params.id,
-      { ...updateData, lastActive: new Date() },
-      { new: true }
+      userId,
+      { ...safeData, lastActive: new Date() },
+      { new: true, runValidators: true }
     ).select("-password");
 
     res.json(updatedUser);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : "Failed to update user" });
+    console.error("Error updating user:", err);
+    res
+      .status(400)
+      .json({ error: err instanceof Error ? err.message : "Failed to update user" });
   }
 };
 
