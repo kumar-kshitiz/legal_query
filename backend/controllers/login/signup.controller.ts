@@ -30,13 +30,6 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
       { expiresIn: "15m" }
     );
 
-    // res.cookie("accessToken", accessToken, {
-    //   httpOnly: true,
-    //   secure: process.env.NODE_ENV === "production",
-    //   sameSite: "lax",
-    //   maxAge: 15 * 60 * 1000,
-    // });
-
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
       secure: true,

@@ -34,6 +34,7 @@ const UserSchema: Schema<IUser> = new Schema<IUser>(
     },
     password: {
       type: String,  
+      required: true,
     },
     role: {
       type: String,

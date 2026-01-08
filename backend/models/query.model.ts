@@ -1,4 +1,4 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 
 export type QueryStatus = "pending" | "in progress" | "answered" | "closed";
 // export type QueryUrgency = "Low" | "Medium" | "High" | "Critical";
@@ -9,10 +9,19 @@ export type QueryCategory =
   | "property dispute"
   | "miscellaneous";
 
+export interface QueryConsent {
+  guidanceAccepted: boolean;
+  termsAccepted: boolean;
+  acceptedAt: Date;
+  termsVersion: string;
+  ipAddress?: string;
+}
+
 export interface IQuery extends Document {
+  userId: Types.ObjectId;
   fullName: string;
   email: string;
-  phone: number;
+  phone: string;
   age: string;
   gender: string;
   city: string;
@@ -22,15 +31,23 @@ export interface IQuery extends Document {
   question: string;
   status: QueryStatus;
   answer?: string;
+  consent: QueryConsent;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 const QuerySchema = new Schema<IQuery>(
   {
+    userId: [{ 
+      type: Schema.Types.ObjectId, 
+      ref: 'User',
+      required: true,
+      index: true,
+    }],
+
     fullName: { type: String, required: true },
     email: { type: String, required: true },
-    phone: { type: Number },
+    phone: { type: String },
     // location: { type: String, required: true },
     age: { type: String, required: true },
     gender: { type: String, required: true },
@@ -45,6 +62,27 @@ const QuerySchema = new Schema<IQuery>(
     status: { type: String, enum: ["pending", "in progress", "answered", "closed"], default: "pending" },
     // tags: { type: String, required: true },
     answer: { type: String },
+
+    consent: {
+      guidanceAccepted: {
+        type: Boolean,
+        required: true,
+      },
+      termsAccepted: {
+        type: Boolean,
+        required: true,
+      },
+      acceptedAt: {
+        type: Date,
+        default: Date.now,
+      },
+      termsVersion: {
+        type: String,
+        required: true,
+      },
+      ipAddress: String,
+    },
+
   },
   { timestamps: true }
 );

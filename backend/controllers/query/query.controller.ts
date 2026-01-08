@@ -25,7 +25,14 @@ export const getQuery = async (req: Request, res: Response) => {
 // POST /api/query
 export const createQuery = async (req: Request, res: Response) => {
   try {
-    const newQuery = await Query.create(req.body);
+    const userId = (req as any).userId;
+    const query = req.body;
+    // console.log(query);
+    // console.log(userId);
+    const newQuery = await Query.create({
+      userId,
+      ...req.body,
+    });
     res.status(201).json(newQuery);
   } catch (err) {
     res.status(400).json({ message: "Failed to create query" });

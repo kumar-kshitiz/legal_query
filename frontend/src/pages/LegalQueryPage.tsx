@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import Navbar from "../components/Navbar";
 import Footer from '../components/Footer';
 import PopularQueries from "../components/PopularQuery";
@@ -11,20 +11,24 @@ const INPUT_STYLES = "w-full px-4 py-2 bg-[#D9D9D900] border border-[#63666C] ro
 export default function LegalQueryPage() {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  
   const initialFormData = {
     fullName: '',
     email: '',
     phone: '',
-    location: '',
-    category: '',
+    // location: '',
+    age:'',
+    gender:'',
+    city:'',
+    state:'',
+    issueCategory: '',
     subject: '',
-    details: '',
-    urgency: '',
-    tags: '',
-    anonymous: false,
-    agreeGuidance: false,
-    agreeTerms: false,
+    question: '',
+    status:'',
+    answer:'',
+    // anonymous: false,
+    guidanceAccepted: false,
+    termsAccepted: false,
   };
   const [formData, setFormData] = useState(initialFormData);
 
@@ -54,27 +58,42 @@ export default function LegalQueryPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.agreeTerms || !formData.agreeGuidance) {
+    if (!formData.fullName || 
+        !formData.email || 
+        !formData.gender ||
+        !formData.age ||
+        !formData.city ||
+        !formData.state ||
+        !formData.issueCategory || 
+        !formData.subject ||
+        !formData.question) {
+        alert("Please fill in all required fields: Full Name, Email, Category...");
+        return;
+    }
+
+    if (!formData.termsAccepted || !formData.guidanceAccepted) {
       alert("Agreement Required: You must agree to the terms and guidance.");
       return;
-    }
-    if (!formData.fullName || !formData.email || !formData.category || !formData.details) {
-        alert("Please fill in all required fields: Full Name, Email, Category, and Details.");
-        return;
     }
 
     setIsSubmitting(true);
 
     const queryData = {
-      fullName: formData.anonymous ? "Anonymous" : formData.fullName,
-      email: formData.anonymous ? "anonymous@example.com" : formData.email,
-      phone: Number(formData.phone) || 0,
-      location: formData.location,
-      issueCategory: formData.category,
+      fullName: formData.fullName,
+      email: formData.email,
+      phone: formData.phone || '0',
+      age:Number(formData.age),
+      gender:formData.gender,
+      city: formData.city,
+      state: formData.state,
+      issueCategory: formData.issueCategory,
       subject: formData.subject,
-      question: formData.details,
-      urgencyLevel: formData.urgency,
-      tags: formData.tags,
+      question: formData.question,
+      consent: {
+        guidanceAccepted: formData.guidanceAccepted,
+        termsAccepted: formData.termsAccepted,
+        termsVersion: "v1.0",
+      },
     };
 
     try {
@@ -128,10 +147,7 @@ export default function LegalQueryPage() {
               <h2 className="text-2xl md:text-3xl font-bold mb-1">Submit your Legal Query</h2>
               <p className="text-gray-400 text-sm">Please complete the form below to help us understand your legal concern in detail.</p>
             </div>
-            <label className="flex items-center text-sm text-gray-400 gap-2 font-['Poppins']">
-              <input type="checkbox" name="anonymous" checked={formData.anonymous} onChange={handleChange} />
-              Post this query anonymously
-            </label>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-['Poppins']">
               <div>
                 <label className="text-sm">Full Name</label>
@@ -146,14 +162,44 @@ export default function LegalQueryPage() {
                 <input name="phone" type="tel" value={formData.phone} onChange={handleChange} className={INPUT_STYLES} />
               </div>
               <div>
-                <label className="text-sm">Location</label>
-                <input name="location" type="text" value={formData.location} onChange={handleChange} className={INPUT_STYLES} />
+                <label className="text-sm">Gender</label>
+                  <select name="gender" value={formData.gender} onChange={handleChange} className={INPUT_STYLES}>
+                    <option value="" className = "text-black" >Select Gender</option>
+                    <option value="male" className = "text-black">Male</option>
+                    <option value="female" className = "text-black">Female</option>
+                    <option value="others" className = "text-black">Others</option>
+                  </select>
               </div>
+              
+              <div>
+                <label className="text-sm">Age</label>
+                  <input
+                    name="age"
+                    type="number"
+                    min={0}
+                    max={120}
+                    step={1}
+                    value={formData.age}
+                    onChange={handleChange}
+                    className={`${INPUT_STYLES} pr-2`}
+                  />
+              </div>
+
+              <div>
+                <label className="text-sm">City</label>
+                <input name="city" type="text" value={formData.city} onChange={handleChange} className={INPUT_STYLES} />
+              </div>
+              
             </div>
 
             <div>
-              <label className="text-sm">Issue Category</label>
-              <select name="category" value={formData.category} onChange={handleChange} className={INPUT_STYLES}>
+                <label className="text-sm">State</label>
+                <input name="state" type="text" value={formData.state} onChange={handleChange} className={INPUT_STYLES} />
+            </div>
+
+            <div>
+              <label className="text-sm">Category</label>
+              <select name="issueCategory" value={formData.issueCategory} onChange={handleChange} className={INPUT_STYLES}>
                 {/* 👇 FIX: The 'value' attributes are now aligned with your backend schema */}
                 <option value="" className = "text-black" >Select a Category</option>
                 <option value="Legal aid" className = "text-black">Legal aid</option>
@@ -170,32 +216,17 @@ export default function LegalQueryPage() {
             </div>
             <div>
               <label className="text-sm">Details</label>
-              <textarea name="details" placeholder="Describe your query in detail" value={formData.details} onChange={handleChange} className={`${INPUT_STYLES} h-28`} />
+              <textarea name="question" placeholder="Describe your query in detail" value={formData.question} onChange={handleChange} className={`${INPUT_STYLES} h-28`} />
             </div>
 
-            <div>
-              <label className="text-sm">Urgency Level</label>
-              <select name="urgency" value={formData.urgency} onChange={handleChange} className={INPUT_STYLES}>
-                {/* 👇 FIX: The 'value' for "Emergency" is now "Critical" to match the backend */}
-                <option value="" className = "text-black">Select Urgency</option>
-                <option value="Low" className = "text-black">Low</option>
-                <option value="Medium" className = "text-black">Medium</option>
-                <option value="High" className = "text-black">High</option>
-                <option value="Critical" className = "text-black">Emergency</option>
-              </select>
-            </div>
 
-            <div>
-              <label className="text-sm">Tags (Optional)</label>
-              <input name="tags" type="text" placeholder="e.g., Property, Marriage, Divorce, Employment" value={formData.tags} onChange={handleChange} className={INPUT_STYLES} />
-            </div>
             <div className="text-sm text-gray-300 space-y-2 font-['Poppins']">
               <label className="flex items-start gap-2">
-                <input name="agreeGuidance" type="checkbox" checked={formData.agreeGuidance} onChange={handleChange} />
+                <input name="guidanceAccepted" type="checkbox" checked={formData.guidanceAccepted} onChange={handleChange} />
                 <span>I understand this is for general guidance only and not formal legal advice.</span>
               </label>
               <label className="flex items-start gap-2">
-                <input name="agreeTerms" type="checkbox" checked={formData.agreeTerms} onChange={handleChange} />
+                <input name="termsAccepted" type="checkbox" checked={formData.termsAccepted} onChange={handleChange} />
                 <span>I agree to the terms and conditions and privacy policy.</span>
               </label>
             </div>

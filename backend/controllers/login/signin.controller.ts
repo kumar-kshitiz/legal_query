@@ -24,7 +24,7 @@ export const signin = async (req: Request, res: Response): Promise<void> => {
     const accessToken = jwt.sign(
       { userId: user._id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "7d" }
     );
 
     const refreshToken = jwt.sign(
@@ -44,7 +44,7 @@ export const signin = async (req: Request, res: Response): Promise<void> => {
       httpOnly: true,
       secure: true,
       sameSite: "none", 
-      maxAge: 15 * 60 * 1000,
+      maxAge: 24*7*15 * 60 * 1000,
     });
 
     // res.cookie("refreshToken", refreshToken, {

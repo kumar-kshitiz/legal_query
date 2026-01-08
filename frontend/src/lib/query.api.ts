@@ -1,21 +1,28 @@
 import api from "../config/api";
 
+export interface QueryConsent {
+  guidanceAccepted: boolean;
+  termsAccepted: boolean;
+  termsVersion: string;
+}
+
 export interface QueryItem {
   _id: string;
-  fullName?: string;
-  email?: string;
-  phone?: string | number;
-  location?: string;
-  issueCategory?: string;
-  subject?: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  gender:string,
+  city: string;
+  state: string;
+  issueCategory: string;
+  subject: string;
   question: string;
-  urgencyLevel?: string;
   status: "pending" | "in progress" | "answered" | "closed";
-  tags?: string;
   answer?: string;
+  consent: QueryConsent;
   createdAt?: string;
   updatedAt?: string;
-  [key: string]: any;
+  // [key: string]: any;
 }
 
 export const fetchQueries = async (): Promise<QueryItem[]> => {

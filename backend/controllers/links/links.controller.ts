@@ -4,7 +4,7 @@ import Link from "../../models/links.model";
 export const getSocialLinks = async (req: Request, res: Response) => {
   try {
     const content = await Link.find();
-    console.log(content);
+    // console.log(content);
     if (!content){
         res.status(404).json({ message: "Not found" }); 
         return; 
@@ -18,7 +18,7 @@ export const getSocialLinks = async (req: Request, res: Response) => {
 
 export const createSocialLinks = async (req: Request, res: Response) => {
   try {
-    console.log("Link content: ",req.body);
+    // console.log("Link content: ",req.body);
     const {platform,url} = req.body;
     const content = new Link({
         platform:platform,
