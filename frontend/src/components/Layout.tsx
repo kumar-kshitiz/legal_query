@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   FaUser,
   FaHome,
@@ -7,10 +7,12 @@ import {
   FaInfoCircle,
   FaBars,
   FaTimes,
-  FaCog,
+  FaSignOutAlt,
 } from "react-icons/fa";
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
+import { logout } from "../lib/auth.api";
+import { useAuth } from "../hooks/useAuth";
+import  hashSeed  from "../config/avatar";
 interface LayoutProps {
   children: React.ReactNode;
   activeTab: string;
@@ -18,6 +20,15 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const [avatarSeed, setAvatarSeed] = useState<string>("");
+
+  useEffect(() => {
+    if (user?.email) {
+      hashSeed(user.email).then(setAvatarSeed);
+    }
+  }, [user]);
 
   const menuItems = [
     { name: "Home Page", icon: <FaHome />, path: "/" },
@@ -26,6 +37,14 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
     { name: "Profile", icon: <FaUser />, path: "/Profile" },
     { name: "About", icon: <FaInfoCircle />, path: "/about" },
   ];
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="min-h-screen font-[Manrope] flex flex-col bg-[#F9FCFF] text-[#0D171C] relative overflow-x-hidden">
@@ -51,11 +70,13 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
         <aside className="w-full md:w-64 bg-[#F7FAFC] border border-gray-200 md:border-r rounded-lg md:rounded-none hidden md:flex flex-col items-start p-6 shrink-0">
           <div className="flex items-center space-x-3 mb-8">
             <img
-              src="https://i.pravatar.cc/40"
+              src={`https://api.dicebear.com/7.x/identicon/svg?seed=${avatarSeed}`}
               alt="Profile"
               className="w-10 h-10 rounded-full"
             />
-            <span className="font-semibold">Piyush Pal</span>
+            <span className="font-semibold">
+              {loading ? "Loading..." : user?.fullName || user?.FirstName || "User"}
+            </span>
           </div>
 
           <nav className="flex flex-col w-full space-y-2">
@@ -74,6 +95,15 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
               </Link>
             ))}
           </nav>
+
+          {/* Logout (Desktop) */}
+          <button
+            onClick={handleLogout}
+            className="mt-auto flex items-center gap-3 px-3 py-2 rounded-md text-red-600 hover:bg-red-200 w-full"
+          >
+            <FaSignOutAlt />
+            <span>Logout</span>
+          </button>
         </aside>
 
         {/* Page Content */}
@@ -111,6 +141,18 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
               {item.icon} {item.name}
             </Link>
           ))}
+
+          {/* Logout (Mobile) */}
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              handleLogout();
+            }}
+            className="flex items-center gap-3 text-red-300 hover:text-red-400 mt-6"
+          >
+            <FaSignOutAlt />
+            Logout
+          </button>
         </div>
       </div>
     </div>

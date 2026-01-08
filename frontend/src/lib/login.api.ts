@@ -8,7 +8,7 @@ export interface SigninResponse {
 
 export const signIn = async (email: string, password: string): Promise<SigninResponse> => {
   try {
-    const resp = await api.post<SigninResponse>("/signin", { email, password });
+    const resp = await api.post<SigninResponse>("/auth/signin", { email, password });
     return resp.data;
   } catch (err: unknown) {
     const axiosErr = err as any;
@@ -19,7 +19,7 @@ export const signIn = async (email: string, password: string): Promise<SigninRes
 
 export const signUp = async (payload: Record<string, any>): Promise<SigninResponse> => {
   try {
-    const resp = await api.post<SigninResponse>("/signup", payload);
+    const resp = await api.post<SigninResponse>("/auth/signup", payload);
     return resp.data;
   } catch (err: unknown) {
     const axiosErr = err as any;

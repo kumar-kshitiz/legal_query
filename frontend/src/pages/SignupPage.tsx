@@ -24,12 +24,12 @@ export default function SignupPage() {
     try {
       const payload = { fullName, email, phone, password };
       const data = await signUp(payload);
-      if (data && data.token) {
-        localStorage.setItem("token", data.token);
+      // if (data && data.token) {
+      //   localStorage.setItem("token", data.token);
         navigate("/profile");
-      } else {
-        setError(data.message || "Sign up failed");
-      }
+      // } else {
+      //   setError(data.message || "Sign up failed");
+      // }
     } catch (err: any) {
       setError(err?.message || "Sign up failed");
     } finally {

@@ -9,56 +9,47 @@ export const signup = async (req: Request, res: Response): Promise<void> => {
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      res.status(400).json({ message: "Email already exists!" });
+      res.status(400).json({ message: "Email already exists" });
       return;
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({
+
+    const newUser = await User.create({
       fullName,
       email,
       phone,
       password: hashedPassword,
     });
 
-    await newUser.save();
+    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET missing");
 
-    // Ensure JWT secret exists
-    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET not set");
+    const accessToken = jwt.sign(
+      { userId: newUser._id, role: newUser.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "15m" }
+    );
 
-    const payload = {
-      userId: newUser._id,
-      email: newUser.email,
-      role: newUser.role,
-    };
+    // res.cookie("accessToken", accessToken, {
+    //   httpOnly: true,
+    //   secure: process.env.NODE_ENV === "production",
+    //   sameSite: "lax",
+    //   maxAge: 15 * 60 * 1000,
+    // });
 
-    const secret: jwt.Secret = process.env.JWT_SECRET;
-
-    // Use string for expiry (default 1h)
-    const expiresInSeconds = process.env.TOKEN_EXPIRY
-      ? parseInt(process.env.TOKEN_EXPIRY)
-      : 3600;
-
-    const token = jwt.sign(payload, secret, {
-      expiresIn: expiresInSeconds as unknown as number,
-    });
-
-    // Set cookie securely
-    res.cookie("token", token, {
+    res.cookie("accessToken", accessToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "lax" : "none",
-      maxAge: 3600000, // 1 hour
+      secure: true,
+      sameSite: "none", 
+      maxAge: 15 * 60 * 1000,
     });
 
-    res.status(200).json({
-      token, // optional: remove in production if using cookie
+    res.status(201).json({
       success: true,
       user: {
         id: newUser._id,
         email: newUser.email,
       },
-      message: "Signup successful",
     });
   } catch (err) {
     console.error(err);

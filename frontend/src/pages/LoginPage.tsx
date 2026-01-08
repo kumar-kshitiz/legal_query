@@ -17,12 +17,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await signIn(email, password);
-      if (data && data.token) {
-        localStorage.setItem("token", data.token);
+      // if (data && data.token) {
+      //   localStorage.setItem("token", data.token);
         navigate("/profile");
-      } else {
-        setError(data.message || "Invalid credentials");
-      }
+      // } else {
+      //   setError(data.message || "Invalid credentials");
+      // }
     } catch (err: any) {
       setError(err?.message || "Sign in failed");
     } finally {

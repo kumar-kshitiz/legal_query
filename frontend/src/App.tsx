@@ -15,6 +15,7 @@ import ProfilePage from './pages/ProfilePage';
 import UserDashboard from './pages/UserDashboard';
 import UserQuery from './pages/UserQuery';
 import GoogleCallback from './pages/GoogleCallback';
+import ProtectedRoute from './routes/ProtectedRoute'; // ✅ ADD
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -35,22 +36,112 @@ function App() {
       <ScrollToTop />
 
       <Routes>
+        {/* Public routes */}
         <Route path="/" element={<LegalSolutionsPage />} />
-        <Route path="/ask-query" element={<LegalQueryPage />} />
-        <Route path="/startup" element={<StartupCompliance />} />
+        {/* <Route path="/ask-query" element={<LegalQueryPage />} />
+        
         <Route path="/about" element={<Aboutus />} />
         <Route path="/civil" element={<Civil_issues />} />
         <Route path="/dispute" element={<Disputeresolution />} />
         <Route path="/initiatives" element={<Govinitiatives />} />
-        <Route path="/miscellaneous" element={<Miscellaneous />} />
+        <Route path="/miscellaneous" element={<Miscellaneous />} /> */}
         <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/auth/google/success/*" element={<GoogleCallback />} />
-       <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/UserDashboard" element={<UserDashboard />} />
-        <Route path="/UserQuery" element={<UserQuery />} />
+
+        {/* 🔐 Protected routes */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/UserDashboard"
+          element={
+            <ProtectedRoute>
+              <UserDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/UserQuery"
+          element={
+            <ProtectedRoute>
+              <UserQuery />
+            </ProtectedRoute>
+          }
+        />
+        <Route 
+          path="/startup" 
+          element={
+            <ProtectedRoute>
+              <StartupCompliance />
+            </ProtectedRoute>
+        } 
+        />
+
+        <Route
+  path="/ask-query"
+  element={
+    <ProtectedRoute>
+      <LegalQueryPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/about"
+  element={
+    <ProtectedRoute>
+      <Aboutus />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/civil"
+  element={
+    <ProtectedRoute>
+      <Civil_issues />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/dispute"
+  element={
+    <ProtectedRoute>
+      <Disputeresolution />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/initiatives"
+  element={
+    <ProtectedRoute>
+      <Govinitiatives />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/miscellaneous"
+  element={
+    <ProtectedRoute>
+      <Miscellaneous />
+    </ProtectedRoute>
+  }
+/>
+
       </Routes>
+      
 
       {!accepted && <Disclaimer isModal={true} onAccept={handleAccept} />}
     </Router>

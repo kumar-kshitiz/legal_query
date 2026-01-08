@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaSearch, FaBars, FaUserCircle, FaTimes } from 'react-icons/fa';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from "../hooks/useAuth";
 
 export default function Navbar() {
   const location = useLocation();
@@ -23,8 +24,15 @@ export default function Navbar() {
     // { label: 'Legal Aid & Access', path: '/dispute' },
     { label: 'Legal Initiatives', path: '/initiatives' },
   ];
+  const { isAuthenticated, loading } = useAuth();
+
+  const handleProfileClick = () => {
+    if (loading) return; 
+    navigate(isAuthenticated ? "/profile" : "/login");
+  };
 
   return (
+    
     <nav className="w-full bg-transparent py-6 px-6 flex items-center justify-between font-['Segoe_UI'] z-50 relative">
       {/* Logo */}
       <Link to="/" className="text-white font-bold text-xl md:text-2xl whitespace-nowrap">
@@ -98,7 +106,7 @@ export default function Navbar() {
           {/* Profile icon redirects to Login */}
           <FaUserCircle
             className="w-6 h-6 text-white hover:text-teal-200 cursor-pointer"
-            onClick={() => navigate('/login')}
+            onClick={handleProfileClick}
           />
         </div>
 
@@ -190,10 +198,7 @@ export default function Navbar() {
             {/* Profile icon goes to login */}
             <FaUserCircle
               className="w-6 h-6 cursor-pointer hover:text-[#4FC1FF]"
-              onClick={() => {
-                setMenuOpen(false);
-                navigate('/login');
-              }}
+              onClick={handleProfileClick}
             />
           </div>
         </div>
