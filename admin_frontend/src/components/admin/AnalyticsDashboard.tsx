@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios"; // Import axios
+import axios from "axios"; 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,7 +18,11 @@ const AnalyticsDashboard = () => {
       try {
         // Hitting your live API endpoint with the selected time range as a query parameter
         const response = await axios.get(
-          `http://localhost:3000/api/analytics?range=${timeRange}`
+          `http://localhost:3000/api/analytics?range=${timeRange}`,
+          {
+            params: { range: timeRange },
+            withCredentials: true,
+          }
         );
         setData(response.data);
       } catch (error) {

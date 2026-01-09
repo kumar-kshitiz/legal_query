@@ -17,12 +17,13 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await signIn(email, password);
-      // if (data && data.token) {
-      //   localStorage.setItem("token", data.token);
-        navigate("/profile");
-      // } else {
-      //   setError(data.message || "Invalid credentials");
-      // }
+      // console.log("hhhhhh",data);
+      if (data.user.role === "Admin"){
+        window.location.href = "http://localhost:8080/admin";
+        return;
+      } 
+      else navigate("/profile");
+      
     } catch (err: any) {
       setError(err?.message || "Sign in failed");
     } finally {

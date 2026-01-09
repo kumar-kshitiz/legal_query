@@ -1,3 +1,5 @@
+import api from "../config/api";
+
 export type QueryStatus = "pending" | "in progress" | "answered" | "closed";
 export type QueryUrgency = "Low" | "Medium" | "High" | "Critical";
 export type QueryCategory =
@@ -32,60 +34,43 @@ export interface Query {
   updatedAt?: string;
 }
 
-const API_URL = "http://localhost:3000/api/queries";
 
 export const fetchQueries = async (): Promise<Query[]> => {
-  const res = await fetch(API_URL);
-  if (!res.ok) throw new Error("Failed to fetch queries");
-  return res.json();
+  const { data } = await api.get<Query[]>("/queries");
+  return data;
 };
 
 export const fetchQuery = async (id: string): Promise<Query> => {
-  const res = await fetch(`${API_URL}/${id}`);
-  if (!res.ok) throw new Error("Failed to fetch query");
-  return res.json();
+  const { data } = await api.get<Query>(`/queries/${id}`);
+  return data;
 };
 
 export const createQuery = async (
   query: Omit<Query, "_id" | "createdAt" | "updatedAt" | "answer">
 ): Promise<Query> => {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(query),
-  });
-  if (!res.ok) throw new Error("Failed to create query");
-  return res.json();
+  const { data } = await api.post<Query>("/queries", query);
+  return data;
 };
 
 export const updateQuery = async (
   id: string,
   query: Partial<Query>
 ): Promise<Query> => {
-  const res = await fetch(`${API_URL}/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(query),
-  });
-  if (!res.ok) throw new Error("Failed to update query");
-  return res.json();
+  const { data } = await api.put<Query>(`/queries/${id}`, query);
+  return data;
 };
 
 export const answerQuery = async (
   id: string,
   answer: string
 ): Promise<Query> => {
-  const res = await fetch(`${API_URL}/${id}/answer`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ answer }),
-  });
-  if (!res.ok) throw new Error("Failed to send answer");
-  return res.json();
+  const { data } = await api.post<Query>(`queries/${id}/answer`, { answer });
+  return data;
 };
 
-export const deleteQuery = async (id: string): Promise<{ success: boolean }> => {
-  const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error("Failed to delete query");
-  return res.json();
+export const deleteQuery = async (
+  id: string
+): Promise<{ success: boolean }> => {
+  const { data } = await api.delete<{ success: boolean }>(`/queries/${id}`);
+  return data;
 };

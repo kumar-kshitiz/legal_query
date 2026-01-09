@@ -7,15 +7,17 @@ import {
   answerQuery,
   deleteQuery,
 } from "../controllers/query/query.controller";
-import {authMiddleware} from "../middlewares/auth"
+// import {authMiddleware} from "../middlewares/auth"
 // import { verifyToken } from "../middlewares/verifytoken";
+import { requireAdmin } from "../middlewares/requireAdmin";
+
 const router = Router();
 
-router.get("/", getQueries);
+router.get("/",requireAdmin,getQueries);
 router.get("/:id", getQuery);
-router.post("/", authMiddleware, createQuery);
+router.post("/", createQuery);
 router.put("/:id", updateQuery);
 router.post("/:id/answer", answerQuery);
-router.delete("/:id", deleteQuery);
+router.delete("/:id",requireAdmin, deleteQuery);
 
 export default router;

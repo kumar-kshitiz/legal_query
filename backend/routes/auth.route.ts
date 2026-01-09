@@ -5,7 +5,7 @@ import { validateSignup } from '../middlewares/validateSignup';
 import { validateSignin } from '../middlewares/validateSignin';
 import { googleAuth } from '../controllers/login/googleauth.controller';
 import { googleCallback } from '../controllers/login/googlecallback.controller';
-import { verifyToken } from '../middlewares/verifytoken';
+import { authenticate } from '../middlewares/auth.middleware';
 import { getCurrentUser } from '../controllers/user/user.controller';
 import { logout } from '../controllers/login/logout.controller';
 
@@ -15,7 +15,7 @@ router.post('/signup' , validateSignup, signup);
 router.post('/signin', validateSignin, signin);
 router.get("/google", googleAuth);
 router.get("/google/callback", googleCallback);
-router.get('/me', verifyToken, getCurrentUser);
+router.get('/me', authenticate, getCurrentUser);
 router.post("/logout", logout);
 
 export default router;

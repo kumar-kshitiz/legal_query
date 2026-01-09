@@ -9,10 +9,8 @@ import {
   Label,
   Input,
 } from "@/components/ui/index";
-
 import { Edit, Trash2, Save, X } from "lucide-react";
-import axios from "axios";
-import { API_URL } from "@/config/api";
+import api from "../../../../config/api"; // ✅ centralized axios instance
 
 type SocialLink = {
   _id?: string;
@@ -27,24 +25,27 @@ export default function SocialLinks() {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [newUrls, setNewUrls] = useState<{ [key: string]: string }>({});
 
+  // Fetch links
   useEffect(() => {
     const fetchLinks = async () => {
       try {
-        const res = await axios.get(`${API_URL}/links`);
+        const res = await api.get<SocialLink[]>("/links");
         setLinks(res.data || []);
 
-        const urlMap: any = {};
-        res.data.forEach((item: SocialLink) => {
+        const urlMap: Record<string, string> = {};
+        res.data.forEach((item) => {
           urlMap[item.platform] = item.url;
         });
         setNewUrls(urlMap);
       } catch (err) {
-        console.log("Failed to fetch social links");
+        console.error("Failed to fetch social links:", err);
       }
     };
+
     fetchLinks();
   }, []);
 
+  // Save / Update link
   const saveLink = async (platform: string) => {
     const existing = links.find((l) => l.platform === platform);
 
@@ -54,14 +55,21 @@ export default function SocialLinks() {
     };
 
     try {
-      if (existing) {
-        const res = await axios.put(`${API_URL}/links/${existing._id}`, payload);
+      let res;
+
+      if (existing?._id) {
+        res = await api.put<SocialLink>(
+          `/links/${existing._id}`,
+          payload
+        );
 
         setLinks((prev) =>
-          prev.map((l) => (l.platform === platform ? res.data : l))
+          prev.map((l) =>
+            l.platform === platform ? res.data : l
+          )
         );
       } else {
-        const res = await axios.post(`${API_URL}/links`, payload);
+        res = await api.post<SocialLink>("/links", payload);
         setLinks((prev) => [...prev, res.data]);
       }
 
@@ -71,16 +79,17 @@ export default function SocialLinks() {
     }
   };
 
+  // Delete link
   const deleteLink = async (platform: string) => {
     const existing = links.find((l) => l.platform === platform);
-    if (!existing) return;
-
-    const payload = { platform, url: newUrls[platform] || "" };
+    if (!existing?._id) return;
 
     try {
-      await axios.delete(`${API_URL}/links/${existing._id}`, { data: payload });
+      await api.delete(`/links/${existing._id}`);
 
-      setLinks((prev) => prev.filter((l) => l.platform !== platform));
+      setLinks((prev) =>
+        prev.filter((l) => l.platform !== platform)
+      );
       setNewUrls((prev) => ({ ...prev, [platform]: "" }));
     } catch (err) {
       console.error("Failed to delete link:", err);
@@ -91,7 +100,9 @@ export default function SocialLinks() {
     <Card>
       <CardHeader>
         <CardTitle>Social Media Links</CardTitle>
-        <CardDescription>Manage footer social media links</CardDescription>
+        <CardDescription>
+          Manage footer social media links
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -112,16 +123,24 @@ export default function SocialLinks() {
                       placeholder={`${platform} URL`}
                       value={newUrls[platform] || ""}
                       onChange={(e) =>
-                        setNewUrls({ ...newUrls, [platform]: e.target.value })
+                        setNewUrls({
+                          ...newUrls,
+                          [platform]: e.target.value,
+                        })
                       }
                     />
 
                     <div className="flex gap-2 mt-3">
                       <Button onClick={() => saveLink(platform)}>
-                        <Save className="h-4 w-4 mr-1" /> Save
+                        <Save className="h-4 w-4 mr-1" />
+                        Save
                       </Button>
-                      <Button variant="outline" onClick={() => setEditingIndex(null)}>
-                        <X className="h-4 w-4 mr-1" /> Cancel
+                      <Button
+                        variant="outline"
+                        onClick={() => setEditingIndex(null)}
+                      >
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel
                       </Button>
                     </div>
                   </div>
@@ -133,6 +152,7 @@ export default function SocialLinks() {
                         <a
                           href={newUrls[platform]}
                           target="_blank"
+                          rel="noreferrer"
                           className="text-sm text-blue-500 underline"
                         >
                           {newUrls[platform]}
@@ -145,13 +165,21 @@ export default function SocialLinks() {
                     </div>
 
                     <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => setEditingIndex(index)}>
-                        <Edit className="h-4 w-4 mr-1" /> {newUrls[platform] ? "Edit" : "Add"}
+                      <Button
+                        variant="outline"
+                        onClick={() => setEditingIndex(index)}
+                      >
+                        <Edit className="h-4 w-4 mr-1" />
+                        {newUrls[platform] ? "Edit" : "Add"}
                       </Button>
 
                       {newUrls[platform] && (
-                        <Button variant="outline" onClick={() => deleteLink(platform)}>
-                          <Trash2 className="h-4 w-4 mr-1" /> Delete
+                        <Button
+                          variant="outline"
+                          onClick={() => deleteLink(platform)}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Delete
                         </Button>
                       )}
                     </div>

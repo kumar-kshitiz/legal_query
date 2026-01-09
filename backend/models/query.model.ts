@@ -1,6 +1,7 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
 export type QueryStatus = "pending" | "in progress" | "answered" | "closed";
+export type SenderType = "user" | "admin";
 // export type QueryUrgency = "Low" | "Medium" | "High" | "Critical";
 export type QueryCategory =
   | "Legal aid"
@@ -17,6 +18,13 @@ export interface QueryConsent {
   ipAddress?: string;
 }
 
+export interface QueryMessageDocument {
+  senderType: "user" | "admin";
+  senderId: Types.ObjectId;
+  message: string;
+  createdAt: Date;
+}
+
 export interface IQuery extends Document {
   userId: Types.ObjectId;
   fullName: string;
@@ -30,7 +38,7 @@ export interface IQuery extends Document {
   subject: string;
   question: string;
   status: QueryStatus;
-  answer?: string;
+  messages: QueryMessageDocument[];
   consent: QueryConsent;
   createdAt?: Date;
   updatedAt?: Date;
@@ -61,7 +69,30 @@ const QuerySchema = new Schema<IQuery>(
     // urgencyLevel: { type: String, enum: ["Low", "Medium", "High", "Critical"], required: true },
     status: { type: String, enum: ["pending", "in progress", "answered", "closed"], default: "pending" },
     // tags: { type: String, required: true },
-    answer: { type: String },
+    
+    messages: [
+      {
+        senderType: {
+          type: String,
+          enum: ["user", "admin"],
+          required: true,
+        },
+        senderId: {
+          type: Schema.Types.ObjectId,
+          ref:"User",
+          required: true,
+        },
+        message: {
+          type: String,
+          required: true,
+          trim: true,
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
 
     consent: {
       guidanceAccepted: {

@@ -9,17 +9,15 @@ import {
   Label,
   Input,
 } from "@/components/ui/index";
-
-import { Edit, Plus, X, Save } from "lucide-react";
-import axios from "axios";
-import { API_URL } from "@/config/api";
+import { Edit, X, Save } from "lucide-react";
+import api from "../../../../config/api"; // ✅ your axios instance
 
 type Assistance = {
   _id?: string;
   category: string;
-  shortDescription: string;   // ✅ renamed
-  description1: string;       // ✅ new
-  description2: string;       // ✅ new
+  shortDescription: string;
+  description1: string;
+  description2: string;
   buttonText: string;
 };
 
@@ -35,17 +33,22 @@ export default function AssistancePage() {
   const [assistanceList, setAssistanceList] = useState<Assistance[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [formData, setFormData] = useState<{
-    [key: string]: { shortDescription: string; description1: string; description2: string; buttonText: string };
+    [key: string]: {
+      shortDescription: string;
+      description1: string;
+      description2: string;
+      buttonText: string;
+    };
   }>({});
 
   useEffect(() => {
     const fetchAssistance = async () => {
       try {
-        const res = await axios.get(`${API_URL}/assistance`);
+        const res = await api.get<Assistance[]>("/assistance");
         setAssistanceList(res.data || []);
 
-        const mapped: any = {};
-        res.data.forEach((item: Assistance) => {
+        const mapped: Record<string, any> = {};
+        res.data.forEach((item) => {
           mapped[item.category] = {
             shortDescription: item.shortDescription,
             description1: item.description1,
@@ -53,9 +56,10 @@ export default function AssistancePage() {
             buttonText: item.buttonText,
           };
         });
+
         setFormData(mapped);
       } catch (err) {
-        console.log("Failed to fetch assistance sections");
+        console.error("Failed to fetch assistance sections:", err);
       }
     };
 
@@ -63,7 +67,9 @@ export default function AssistancePage() {
   }, []);
 
   const saveSection = async (category: string) => {
-    const existing = assistanceList.find((item) => item.category === category);
+    const existing = assistanceList.find(
+      (item) => item.category === category
+    );
 
     const payload = {
       category,
@@ -75,13 +81,20 @@ export default function AssistancePage() {
 
     try {
       let res;
-      if (existing) {
-        res = await axios.put(`${API_URL}/assistance/${existing._id}`, payload);
+
+      if (existing?._id) {
+        res = await api.put<Assistance>(
+          `/assistance/${existing._id}`,
+          payload
+        );
+
         setAssistanceList((prev) =>
-          prev.map((item) => (item.category === category ? res.data : item))
+          prev.map((item) =>
+            item.category === category ? res.data : item
+          )
         );
       } else {
-        res = await axios.post(`${API_URL}/assistance`, payload);
+        res = await api.post<Assistance>("/assistance", payload);
         setAssistanceList((prev) => [...prev, res.data]);
       }
 
@@ -95,7 +108,9 @@ export default function AssistancePage() {
     <Card>
       <CardHeader>
         <CardTitle>Assistance Sections</CardTitle>
-        <CardDescription>Manage 5 assistance categories</CardDescription>
+        <CardDescription>
+          Manage 5 assistance categories
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -105,7 +120,10 @@ export default function AssistancePage() {
             const existingData = formData[category];
 
             return (
-              <div key={category} className="border rounded-lg p-4 bg-muted space-y-3">
+              <div
+                key={category}
+                className="border rounded-lg p-4 bg-muted space-y-3"
+              >
                 {isEditing ? (
                   <div className="space-y-3">
                     <Label>Category</Label>
@@ -114,12 +132,14 @@ export default function AssistancePage() {
                     <div>
                       <Label>Short Description</Label>
                       <Input
-                        placeholder="Enter short description"
                         value={existingData?.shortDescription || ""}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            [category]: { ...existingData, shortDescription: e.target.value },
+                            [category]: {
+                              ...existingData,
+                              shortDescription: e.target.value,
+                            },
                           })
                         }
                       />
@@ -128,12 +148,14 @@ export default function AssistancePage() {
                     <div>
                       <Label>Description 1</Label>
                       <Input
-                        placeholder="Enter description 1"
                         value={existingData?.description1 || ""}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            [category]: { ...existingData, description1: e.target.value },
+                            [category]: {
+                              ...existingData,
+                              description1: e.target.value,
+                            },
                           })
                         }
                       />
@@ -142,12 +164,14 @@ export default function AssistancePage() {
                     <div>
                       <Label>Description 2</Label>
                       <Input
-                        placeholder="Enter description 2"
                         value={existingData?.description2 || ""}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            [category]: { ...existingData, description2: e.target.value },
+                            [category]: {
+                              ...existingData,
+                              description2: e.target.value,
+                            },
                           })
                         }
                       />
@@ -156,12 +180,14 @@ export default function AssistancePage() {
                     <div>
                       <Label>Button Text</Label>
                       <Input
-                        placeholder="Enter button text"
                         value={existingData?.buttonText || ""}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            [category]: { ...existingData, buttonText: e.target.value },
+                            [category]: {
+                              ...existingData,
+                              buttonText: e.target.value,
+                            },
                           })
                         }
                       />
@@ -171,7 +197,10 @@ export default function AssistancePage() {
                       <Button onClick={() => saveSection(category)}>
                         <Save className="h-4 w-4 mr-2" /> Save
                       </Button>
-                      <Button variant="outline" onClick={() => setEditingIndex(null)}>
+                      <Button
+                        variant="outline"
+                        onClick={() => setEditingIndex(null)}
+                      >
                         <X className="h-4 w-4 mr-2" /> Cancel
                       </Button>
                     </div>
@@ -182,7 +211,9 @@ export default function AssistancePage() {
                       <p className="font-semibold">{category}</p>
                       {existingData?.shortDescription ? (
                         <>
-                          <p className="text-sm mt-1">{existingData.shortDescription}</p>
+                          <p className="text-sm mt-1">
+                            {existingData.shortDescription}
+                          </p>
                           <p className="text-xs text-muted-foreground mt-1">
                             Desc1: {existingData.description1}
                           </p>
@@ -194,12 +225,18 @@ export default function AssistancePage() {
                           </p>
                         </>
                       ) : (
-                        <p className="text-sm italic text-muted-foreground">No data added</p>
+                        <p className="text-sm italic text-muted-foreground">
+                          No data added
+                        </p>
                       )}
                     </div>
 
-                    <Button variant="outline" onClick={() => setEditingIndex(index)}>
-                      <Edit className="h-4 w-4 mr-2" /> {existingData?.shortDescription ? "Edit" : "Add"}
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditingIndex(index)}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      {existingData ? "Edit" : "Add"}
                     </Button>
                   </div>
                 )}

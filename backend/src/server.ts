@@ -18,8 +18,9 @@ import mongodb from "../Database/Db";
 import { setupChatSocket } from "../Config/socketserver"
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
-// import { verifyToken } from '../middlewares/verifytoken';
-// import {User} from "../models/user.model";
+import { authenticate } from '../middlewares/auth.middleware';
+import { requireAdmin } from '../middlewares/requireAdmin';
+
 dotenv.config();
 
 
@@ -34,8 +35,6 @@ dotenv.config();
 (async () => {
   await mongodb();
 })();
-
-
 
 
 const app: Application = express();
@@ -56,34 +55,20 @@ app.get("/", (req, res) => {
   res.json({ message: "Working" });
 });
 
+app.use("/api/queries",authenticate,queryRoutes);
+app.use("/api/faqs",authenticate, faqRoutes);
+app.use("/api/analytics",authenticate,requireAdmin,analyticsRoutes);
+app.use("/api/user",authenticate,requireAdmin,adminRoutes);
 
-// app.use("/api/auth",authRoutes);
-// app.use("/api/queries",verifyToken,queryRoutes);
-// app.use("/api/articles",verifyToken,articleRoutes);
-// app.use("/api/faqs",verifyToken, faqRoutes);
-// app.use("/api/media",verifyToken,mediaRoutes);
-// app.use("/api/pages",pageRoutes);
-// app.use("/api/abouts",aboutRoutes);
-// app.use("/api/analytics",verifyToken,analyticsRoutes);
-// app.use("/api/home",homeContentRoutes);
-// app.use("/api/assistance",assistanceControllerRoutes);
-// app.use("/api/contactus", contactUsRoutes);
-// app.use("/api/user",verifyToken,adminRoutes);
-// app.use("/api/links",socialLinksRoutes);
 
-// { No token verification }
 app.use("/api/auth",authRoutes);
-app.use("/api/queries",queryRoutes);
 app.use("/api/articles",articleRoutes);
-app.use("/api/faqs", faqRoutes);
 app.use("/api/media",mediaRoutes);
 app.use("/api/pages",pageRoutes);
 app.use("/api/abouts",aboutRoutes);
-app.use("/api/analytics",analyticsRoutes);
 app.use("/api/home",homeContentRoutes);
 app.use("/api/assistance",assistanceControllerRoutes);
 app.use("/api/contactus", contactUsRoutes);
-app.use("/api/user",adminRoutes);
 app.use("/api/links",socialLinksRoutes);
 
 const httpServer = http.createServer(app);

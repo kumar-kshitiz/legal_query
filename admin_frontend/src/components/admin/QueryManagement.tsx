@@ -72,7 +72,6 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
       'Category',
       'Subject',
       'Description',
-      'Priority',
       'Status',
       'Tags',
       'Response'
@@ -169,24 +168,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
         return "outline";
     }
   };
-  const getPriorityColor = (priority: QueryUrgency | "urgent" | "high" | "medium" | "low") => {
-    switch (priority) {
-      case "Critical":
-      case "urgent":
-        return "text-red-600";
-      case "High":
-      case "high":
-        return "text-orange-600";
-      case "Medium":
-      case "medium":
-        return "text-yellow-600";
-      case "Low":
-      case "low":
-        return "text-green-600";
-      default:
-        return "text-gray-600";
-    }
-  };
+  
 
   // Dialog logic
   const openDialog = async (query: Query, mode: DialogMode) => {
@@ -301,12 +283,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
               <Label className="text-xs sm:text-sm">Category</Label>
               <p className="text-xs sm:text-sm mt-1">{selectedQuery.issueCategory}</p>
             </div>
-            <div>
-              <Label className="text-xs sm:text-sm">Priority</Label>
-              <p className={`text-xs sm:text-sm mt-1 ${getPriorityColor(selectedQuery.urgencyLevel)}`}>
-                {selectedQuery.urgencyLevel}
-              </p>
-            </div>
+
           </div>
           <div>
             <Label className="text-xs sm:text-sm">Subject</Label>
@@ -377,7 +354,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
               />
             </div>
             <div>
-              <Label className="text-xs sm:text-sm">Priority</Label>
+              <Label className="text-xs sm:text-sm"></Label>
               <Select
                 value={editFields.urgencyLevel || ""}
                 onValueChange={v => handleEditField("urgencyLevel", v)}
@@ -598,9 +575,6 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                     <Badge variant={getStatusColor(query.status)} className="text-xs">
                       {query.status}
                     </Badge>
-                    <Badge variant="outline" className="text-xs">
-                      <span className={getPriorityColor(query.urgencyLevel)}>{query.urgencyLevel}</span>
-                    </Badge>
                   </div>
                   <div className="text-xs text-gray-500">
                     Date: {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
@@ -618,9 +592,8 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                   <TableHead className="text-xs lg:text-sm">Category</TableHead>
                   <TableHead className="text-xs lg:text-sm">Subject</TableHead>
                   <TableHead className="text-xs lg:text-sm">Status</TableHead>
-                  <TableHead className="text-xs lg:text-sm">Priority</TableHead>
+                  <TableHead className="text-xs lg:text-sm"></TableHead>
                   <TableHead className="text-xs lg:text-sm">Date</TableHead>
-                  <TableHead className="text-xs lg:text-sm">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -640,11 +613,6 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                       <Badge variant={getStatusColor(query.status)} className="text-xs">
                         {query.status}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="py-2 lg:py-4">
-                      <span className={`text-xs lg:text-sm font-medium ${getPriorityColor(query.urgencyLevel)}`}>
-                        {query.urgencyLevel}
-                      </span>
                     </TableCell>
                     <TableCell className="py-2 lg:py-4 text-xs lonClick={() => {}}g:text-sm">
                       {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}

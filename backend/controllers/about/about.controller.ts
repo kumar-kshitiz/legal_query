@@ -4,7 +4,7 @@ import About from "../../models/about.model";
 export const getAbout = async (req: Request, res: Response) => {
   try {
     const content = await About.find();
-    console.log(content);
+    // console.log(content);
     if (!content){
         res.status(404).json({ message: "Not found" }); 
         return; 
@@ -18,7 +18,7 @@ export const getAbout = async (req: Request, res: Response) => {
 
 export const createAbout = async (req: Request, res: Response) => {
   try {
-    console.log("About content: ",req.body);
+    // console.log("About content: ",req.body);
     // const {platform,url} = req.body;
     const content = new About(req.body);
     await content.save();

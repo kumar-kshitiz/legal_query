@@ -58,33 +58,41 @@ export default function AboutSection() {
 
   // Save or Update
   const saveAboutSection = async () => {
-    try {
-      let res;
+  try {
+    if (about?._id) {
+      await axios.put(
+        `${API_URL}/abouts/${about._id}`,
+        { shortDescription, description1, description2 },
+        { withCredentials: true }
+      );
+    } else {
+      await axios.post(
+        `${API_URL}/abouts`,
+        { shortDescription, description1, description2 },
+        { withCredentials: true }
+      );
+    }
 
-      if (about?._id) {
-        res = await axios.put(`${API_URL}/abouts/${about._id}`, {
-          shortDescription,
-          description1,
-          description2,
-        });
-      } else {
-        res = await axios.post(`${API_URL}/abouts`, {
-          shortDescription,
-          description1,
-          description2,
-        });
-      }
+    // Re-fetch (WITH credentials)
+    const refetch = await axios.get(`${API_URL}/abouts`, {
+      withCredentials: true,
+    });
 
-      // Re-fetch because backend returns array
-      const refetch = await axios.get(`${API_URL}/abouts`);
-      const updated = Array.isArray(refetch.data) ? refetch.data[0] : refetch.data;
+    const updated = Array.isArray(refetch.data)
+      ? refetch.data[0]
+      : refetch.data;
 
-      setAbout(updated);
-      setIsEditing(false);
-    } catch (err) {
+    setAbout(updated);
+    setIsEditing(false);
+  } catch (err: any) {
+    if (err.response?.status === 401 || err.response?.status === 403) {
+      alert("Unauthorized. Please login as admin again.");
+    } else {
       console.error("Failed to save About section:", err);
     }
-  };
+  }
+};
+
 
   // Delete section
   const deleteAboutSection = async () => {
@@ -94,7 +102,10 @@ export default function AboutSection() {
     }
 
     try {
-      await axios.delete(`${API_URL}/abouts/${about._id}`);
+      await axios.delete(
+        `${API_URL}/abouts/${about._id}`,
+        { withCredentials: true }
+      );
       setAbout(null);
     } catch (err) {
       console.error("Failed to delete About section:", err);

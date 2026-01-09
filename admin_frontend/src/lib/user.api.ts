@@ -1,3 +1,7 @@
+import api from "../config/api";
+
+/* ---------------- TYPES ---------------- */
+
 export type User = {
   _id: string;
   fullName: string;
@@ -11,42 +15,41 @@ export type User = {
   updatedAt?: string;
 };
 
-const API_URL = "http://localhost:3000/api/user";
+/* ---------------- API FUNCTIONS ---------------- */
 
+// Fetch all users
 export const fetchUsers = async (): Promise<User[]> => {
-  const res = await fetch(API_URL);
-  if (!res.ok) throw new Error("Failed to fetch users");
-  return res.json();
+  const { data } = await api.get<User[]>("/user");
+  return data;
 };
 
+// Fetch single user
 export const fetchUser = async (id: string): Promise<User> => {
-  const res = await fetch(`${API_URL}/${id}`);
-  if (!res.ok) throw new Error("Failed to fetch user");
-  return res.json();
+  const { data } = await api.get<User>(`/user/${id}`);
+  return data;
 };
 
-export const createUser = async (user: Omit<User, "_id">): Promise<User> => {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(user),
-  });
-  if (!res.ok) throw new Error("Failed to create user");
-  return res.json();
+// Create user
+export const createUser = async (
+  user: Omit<User, "_id">
+): Promise<User> => {
+  const { data } = await api.post<User>("/user", user);
+  return data;
 };
 
-export const updateUser = async (id: string, user: Partial<User>): Promise<User> => {
-  const res = await fetch(`${API_URL}/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(user),
-  });
-  if (!res.ok) throw new Error("Failed to update user");
-  return res.json();
+// Update user
+export const updateUser = async (
+  id: string,
+  user: Partial<User>
+): Promise<User> => {
+  const { data } = await api.put<User>(`/user/${id}`, user);
+  return data;
 };
 
-export const deleteUser = async (id: string): Promise<{ message: string }> => {
-  const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error("Failed to delete user");
-  return res.json();
+// Delete user
+export const deleteUser = async (
+  id: string
+): Promise<{ message: string }> => {
+  const { data } = await api.delete<{ message: string }>(`/user/${id}`);
+  return data;
 };

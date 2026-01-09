@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
-import AdminLogin from "./pages/AdminLogin";
-import ProtectedRoute from "./components/admin/protectedroute";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -18,15 +18,20 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route
-            path="/"
+            path="/admin/*"
             element={
-              // <ProtectedRoute>
+              <ProtectedRoute>
                 <AdminDashboard />
-              
+              </ProtectedRoute>
             }
           />
-          <Route path="*" element={<NotFound />} />
-          <Route path="/login" element={<AdminLogin />} />
+          <Route path="*" 
+            element={
+              <ProtectedRoute>
+              <NotFound />
+              </ProtectedRoute>
+            } 
+          />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>

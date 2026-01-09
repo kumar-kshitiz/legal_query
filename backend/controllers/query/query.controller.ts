@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import Query from "../../models/query.model";
+import { User } from "../../models/user.model";
 
 // GET /api/query
 export const getQueries = async (req: Request, res: Response) => {
@@ -33,6 +34,13 @@ export const createQuery = async (req: Request, res: Response) => {
       userId,
       ...req.body,
     });
+
+    await User.findByIdAndUpdate(
+      userId,
+      {$inc: {queriesCount:1}},
+      {new: true}
+    );
+
     res.status(201).json(newQuery);
   } catch (err) {
     res.status(400).json({ message: "Failed to create query" });
@@ -55,8 +63,20 @@ export const answerQuery = async (req: Request, res: Response) => {
   try {
     const query = await Query.findById(req.params.id);
     if (!query)  res.status(404).json({ message: "Query not found" });
-    query.answer = req.body.answer;
-    query.status = "answered";
+
+    if (query.status === "closed") {
+      return res.status(403).json({
+        message: "Query is closed. Cannot send reply.",
+      });
+    }
+
+    // query.messages.push({
+    //   senderType: "admin",
+    //   senderId: req.user.id, // admin user id from auth middleware
+    //   message: message.trim(),
+    //   createdAt: new Date(),
+    // });
+
     await query.save();
     res.json(query);
   } catch (err) {

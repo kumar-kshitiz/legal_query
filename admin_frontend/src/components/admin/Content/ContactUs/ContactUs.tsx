@@ -13,8 +13,7 @@ import {
   Edit,
   Trash2,
 } from "@/components/ui/index";
-import axios from "axios";
-import { API_URL } from "@/config/api";
+import api from "../../../../config/api"; 
 
 type Contact = {
   _id?: string;
@@ -30,56 +29,58 @@ export default function ContactUs() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
-  // Local state for form fields
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
-  const [contactAddress, setcontactAddress] = useState("");
-  const [contactHours, setcontactHours] = useState("");
+  const [contactAddress, setContactAddress] = useState("");
+  const [contactHours, setContactHours] = useState("");
   const [submissionEmail, setSubmissionEmail] = useState("");
 
-  // Fetch data
+  // Fetch contact info
   useEffect(() => {
     const fetchContact = async () => {
       try {
-        const res = await axios.get(`${API_URL}/contactus`);
+        const res = await api.get<Contact | null>("/contactus");
+
         if (res.data) {
           setContact(res.data);
           setContactEmail(res.data.contactEmail);
           setContactPhone(res.data.contactPhone);
-          setcontactAddress(res.data.contactAddress);
-          setcontactHours(res.data.contactHours);
+          setContactAddress(res.data.contactAddress);
+          setContactHours(res.data.contactHours);
           setSubmissionEmail(res.data.submissionEmail);
         } else {
           setContact(null);
         }
-      } catch (e) {
-        console.error("Failed to fetch contact settings:", e);
+      } catch (err) {
+        console.error("Failed to fetch contact settings:", err);
       }
     };
+
     fetchContact();
   }, []);
 
   // Save or update
   const saveContact = async () => {
+    const payload = {
+      contactEmail,
+      contactPhone,
+      contactAddress,
+      contactHours,
+      submissionEmail,
+    };
+
     try {
       let res;
+
       if (contact?._id) {
-        res = await axios.put(`${API_URL}/contactus/${contact._id}`, {
-          contactEmail,
-          contactPhone,
-          contactAddress,
-          contactHours,
-          submissionEmail,
-        });
+        res = await api.put<Contact>(
+          `/contactus/${contact._id}`,
+          payload
+        );
       } else {
-        res = await axios.post(`${API_URL}/contactus`, {
-          contactEmail,
-          contactPhone,
-          contactAddress,
-          contactHours,
-          submissionEmail,
-        });
+        res = await api.post<Contact>("/contactus", payload);
       }
+
       setContact(res.data);
       setIsEditing(false);
     } catch (err) {
@@ -93,8 +94,9 @@ export default function ContactUs() {
       setContact(null);
       return;
     }
+
     try {
-      await axios.delete(`${API_URL}/contactus/${contact._id}`);
+      await api.delete(`/contactus/${contact._id}`);
       setContact(null);
     } catch (err) {
       console.error("Failed to delete contact settings:", err);
@@ -109,10 +111,11 @@ export default function ContactUs() {
           Manage contact information and settings
         </CardDescription>
       </CardHeader>
+
       <CardContent>
         <div className="space-y-4">
           {!contact ? (
-            // No contact yet → create new
+            /* Create mode */
             <div className="space-y-4">
               <div>
                 <Label>Contact Email</Label>
@@ -123,6 +126,7 @@ export default function ContactUs() {
                   onChange={(e) => setContactEmail(e.target.value)}
                 />
               </div>
+
               <div>
                 <Label>Contact Phone</Label>
                 <Input
@@ -132,24 +136,26 @@ export default function ContactUs() {
                   onChange={(e) => setContactPhone(e.target.value)}
                 />
               </div>
+
               <div>
                 <Label>Contact Address</Label>
                 <Textarea
-                  placeholder="Enter Contact address"
                   className="min-h-[100px]"
+                  placeholder="Enter contact address"
                   value={contactAddress}
-                  onChange={(e) => setcontactAddress(e.target.value)}
+                  onChange={(e) => setContactAddress(e.target.value)}
                 />
               </div>
+
               <div>
                 <Label>Contact Hours</Label>
                 <Input
-                  placeholder="Mon-Fri, 9:00 AM - 6:00 PM"
+                  placeholder="Mon–Fri, 9:00 AM – 6:00 PM"
                   value={contactHours}
-                  onChange={(e) => setcontactHours(e.target.value)}
+                  onChange={(e) => setContactHours(e.target.value)}
                 />
               </div>
-              
+
               <Button onClick={saveContact}>
                 <Plus className="h-4 w-4 mr-2" />
                 Save Contact Settings
@@ -158,7 +164,7 @@ export default function ContactUs() {
           ) : (
             <div className="border rounded-lg p-6 space-y-4 bg-muted">
               {isEditing ? (
-                // Inline editing mode
+                /* Edit mode */
                 <div className="space-y-4">
                   <div>
                     <Label>Contact Email</Label>
@@ -168,6 +174,7 @@ export default function ContactUs() {
                       onChange={(e) => setContactEmail(e.target.value)}
                     />
                   </div>
+
                   <div>
                     <Label>Contact Phone</Label>
                     <Input
@@ -176,51 +183,72 @@ export default function ContactUs() {
                       onChange={(e) => setContactPhone(e.target.value)}
                     />
                   </div>
+
                   <div>
                     <Label>Contact Address</Label>
                     <Textarea
                       className="min-h-[100px]"
                       value={contactAddress}
-                      onChange={(e) => setcontactAddress(e.target.value)}
+                      onChange={(e) => setContactAddress(e.target.value)}
                     />
                   </div>
+
                   <div>
                     <Label>Contact Hours</Label>
                     <Input
                       value={contactHours}
-                      onChange={(e) => setcontactHours(e.target.value)}
+                      onChange={(e) => setContactHours(e.target.value)}
                     />
                   </div>
-                  
+
                   <div className="flex space-x-2">
                     <Button onClick={saveContact}>Save Changes</Button>
-                    <Button variant="outline" onClick={() => setIsEditing(false)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsEditing(false)}
+                    >
                       Cancel
                     </Button>
                   </div>
                 </div>
               ) : (
-                // View mode
+                /* View mode */
                 <div className="space-y-4">
                   <div>
-                    <Label className="text-muted-foreground">Contact Email</Label>
+                    <Label className="text-muted-foreground">
+                      Contact Email
+                    </Label>
                     <p className="mt-1">{contact.contactEmail}</p>
                   </div>
+
                   <div>
-                    <Label className="text-muted-foreground">Contact Phone</Label>
+                    <Label className="text-muted-foreground">
+                      Contact Phone
+                    </Label>
                     <p className="mt-1">{contact.contactPhone}</p>
                   </div>
+
                   <div>
-                    <Label className="text-muted-foreground">Contact Address</Label>
-                    <p className="mt-1 whitespace-pre-line">{contact.contactAddress}</p>
+                    <Label className="text-muted-foreground">
+                      Contact Address
+                    </Label>
+                    <p className="mt-1 whitespace-pre-line">
+                      {contact.contactAddress}
+                    </p>
                   </div>
+
                   <div>
-                    <Label className="text-muted-foreground">Contact Hours</Label>
+                    <Label className="text-muted-foreground">
+                      Contact Hours
+                    </Label>
                     <p className="mt-1">{contact.contactHours}</p>
                   </div>
-            
+
                   <div className="flex space-x-2">
-                    <Button variant="outline" onClick={() => setIsEditing(true)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsEditing(true)}
+                    >
                       <Edit className="h-4 w-4 mr-2" />
                       Edit
                     </Button>
