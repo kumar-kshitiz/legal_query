@@ -1,16 +1,25 @@
 import { Request, Response } from "express";
 import Query from "../../models/query.model";
 import { User } from "../../models/user.model";
+import { ChatModel } from "../../models/chat.model";
 
 // GET /api/query
 export const getQueries = async (req: Request, res: Response) => {
   try {
-    const queries = await Query.find().sort({ createdAt: -1 });
+    const queries = await Query.find()
+      .populate("userId", "fullName email")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // console.log("QUERY SAMPLE:", queries[0]);
+
     res.json(queries);
   } catch (err) {
+    console.error("getQueries error:", err);
     res.status(500).json({ message: "Failed to fetch queries" });
   }
 };
+
 
 // GET /api/query/:id
 export const getQuery = async (req: Request, res: Response) => {
@@ -26,24 +35,46 @@ export const getQuery = async (req: Request, res: Response) => {
 // POST /api/query
 export const createQuery = async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).userId;
-    const query = req.body;
-    // console.log(query);
+    const userId = (req as any).user.userId;
     // console.log(userId);
+    const { question, ...rest } = req.body;
+
+    const admin = await User.findOne({ role: "Admin" }).select("_id");
+    if (!admin) {
+      return res.status(500).json({ message: "No admin available" });
+    }
+    
     const newQuery = await Query.create({
       userId,
-      ...req.body,
+      question,
+      ...rest,
     });
-
+    
     await User.findByIdAndUpdate(
       userId,
-      {$inc: {queriesCount:1}},
-      {new: true}
+      { $inc: { queriesCount: 1 } },
+      { new: true }
     );
+    
+    // return res.status(201).json("newQuery");
+    const chat=await ChatModel.create({
+      queryId: newQuery._id,
 
-    res.status(201).json(newQuery);
+      senderId: userId,
+      senderRole: "Client",
+
+      receiverId: admin._id,
+      receiverRole: "Admin",
+
+      message: question,
+      status: "sent",
+    });
+    // console.log(chat);
+    // console.log(newQuery);
+    return res.status(201).json(newQuery);
   } catch (err) {
-    res.status(400).json({ message: "Failed to create query" });
+    console.error("createQuery error:", err);
+    return res.status(400).json({ message: "Failed to create query" });
   }
 };
 

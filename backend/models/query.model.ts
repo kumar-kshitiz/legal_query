@@ -18,12 +18,6 @@ export interface QueryConsent {
   ipAddress?: string;
 }
 
-export interface QueryMessageDocument {
-  senderType: "user" | "admin";
-  senderId: Types.ObjectId;
-  message: string;
-  createdAt: Date;
-}
 
 export interface IQuery extends Document {
   userId: Types.ObjectId;
@@ -38,7 +32,7 @@ export interface IQuery extends Document {
   subject: string;
   question: string;
   status: QueryStatus;
-  messages: QueryMessageDocument[];
+
   consent: QueryConsent;
   createdAt?: Date;
   updatedAt?: Date;
@@ -46,17 +40,16 @@ export interface IQuery extends Document {
 
 const QuerySchema = new Schema<IQuery>(
   {
-    userId: [{ 
+    userId: { 
       type: Schema.Types.ObjectId, 
       ref: 'User',
       required: true,
       index: true,
-    }],
+    },
 
     fullName: { type: String, required: true },
     email: { type: String, required: true },
     phone: { type: String },
-    // location: { type: String, required: true },
     age: { type: String, required: true },
     gender: { type: String, required: true },
 
@@ -70,30 +63,6 @@ const QuerySchema = new Schema<IQuery>(
     status: { type: String, enum: ["pending", "in progress", "answered", "closed"], default: "pending" },
     // tags: { type: String, required: true },
     
-    messages: [
-      {
-        senderType: {
-          type: String,
-          enum: ["user", "admin"],
-          required: true,
-        },
-        senderId: {
-          type: Schema.Types.ObjectId,
-          ref:"User",
-          required: true,
-        },
-        message: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        createdAt: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
-
     consent: {
       guidanceAccepted: {
         type: Boolean,

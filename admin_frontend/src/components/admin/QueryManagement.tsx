@@ -25,6 +25,7 @@ import {
   QueryUrgency,
 } from "@/lib/query.api";
 import { useToast } from "@/components/ui/use-toast";
+import { useNavigate } from "react-router-dom";
 
 interface QueryManagementProps {
   onReplyClick?: (userId: number) => void;
@@ -43,6 +44,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [editFields, setEditFields] = useState<Partial<Query>>({});
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchQueries()
@@ -172,26 +174,51 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
 
   // Dialog logic
   const openDialog = async (query: Query, mode: DialogMode) => {
-    const latestQuery = await fetchQuery(query._id);
-    setSelectedQuery(latestQuery);
-    setResponse(latestQuery.answer ?? "");
-    setStatusEdit(latestQuery.status);
-    setDialogMode(mode);
-    if (mode === "edit") {
-      setEditFields({
-        fullName: latestQuery.fullName,
-        email: latestQuery.email,
-        issueCategory: latestQuery.issueCategory,
-        urgencyLevel: latestQuery.urgencyLevel,
-        subject: latestQuery.subject,
-        question: latestQuery.question,
-        tags: latestQuery.tags,
+  const latestQuery = await fetchQuery(query._id);
+
+  let updatedQuery = latestQuery;
+
+  // 🔥 AUTO MOVE PENDING → IN PROGRESS ON VIEW
+  if (mode === "view" && latestQuery.status === "pending") {
+    try {
+      updatedQuery = await updateQuery(latestQuery._id, {
+        status: "in progress",
       });
-    } else {
-      setEditFields({});
+
+      // Update list state immediately
+      setQueries(qs =>
+        qs.map(q => q._id === updatedQuery._id ? updatedQuery : q)
+      );
+    } catch (err) {
+      toast({
+        title: "Failed to update status",
+        variant: "destructive",
+      });
     }
-    setDialogOpen(true);
-  };
+  }
+
+  setSelectedQuery(updatedQuery);
+  setResponse(updatedQuery.answer ?? "");
+  setStatusEdit(updatedQuery.status);
+  setDialogMode(mode);
+
+  if (mode === "edit") {
+    setEditFields({
+      fullName: updatedQuery.fullName,
+      email: updatedQuery.email,
+      issueCategory: updatedQuery.issueCategory,
+      urgencyLevel: updatedQuery.urgencyLevel,
+      subject: updatedQuery.subject,
+      question: updatedQuery.question,
+      tags: updatedQuery.tags,
+    });
+  } else {
+    setEditFields({});
+  }
+
+  setDialogOpen(true);
+};
+
 
   const closeDialog = () => {
     setDialogOpen(false);
@@ -300,7 +327,9 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="pending">Pending</SelectItem>
+                {statusEdit === "pending" && (
+                  <SelectItem value="pending">Pending</SelectItem>
+                )}
                 <SelectItem value="in progress">In Progress</SelectItem>
                 <SelectItem value="answered">Answered</SelectItem>
                 <SelectItem value="closed">Closed</SelectItem>
@@ -520,15 +549,17 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                       <div className="text-xs sm:text-sm font-medium mt-1 truncate">{query.subject}</div>
                     </div>
                     <div className="flex gap-1 ml-2">
-                      <Button 
-                        size="sm" 
-                        variant="default"
-                        // onClick={() => onReplyClick?.(query.id)}
-                        onClick={() => {}}
-                        className="h-7 w-7 sm:h-8 sm:w-8 p-0"
-                      >
-                        <MessageSquare className="h-3 w-3" />
-                      </Button>
+                      <Button
+  size="sm"
+  variant="default"
+  onClick={() => {
+    navigate(`/admin/support?queryId=${query._id}`);
+  }}
+  className="h-7 w-7 p-0"
+>
+  <MessageSquare className="h-3 w-3" />
+</Button>
+
 
                       <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                         <DialogTrigger asChild>
@@ -619,15 +650,17 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">
                       <div className="flex space-x-1 lg:space-x-2">
-                        <Button 
-                          size="sm" 
-                          variant="default"
-                          // onClick={() => onReplyClick?.(query._id)}
-                          onClick={() => {}}
-                          className="h-7 w-7 lg:h-8 lg:w-8 p-0"
-                        >
-                          <MessageSquare className="h-3 w-3 lg:h-4 lg:w-4" />
-                        </Button>
+                        <Button
+  size="sm"
+  variant="default"
+  onClick={() => {
+    navigate(`/admin/support?queryId=${query._id}`);
+  }}
+  className="h-7 w-7 p-0"
+>
+  <MessageSquare className="h-3 w-3" />
+</Button>
+
                         <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                           <DialogTrigger asChild>
                             <Button

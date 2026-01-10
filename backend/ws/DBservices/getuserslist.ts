@@ -1,25 +1,48 @@
 import { UserStatus } from "../../models/userstatus.model";
 import { CustomSocket } from "../types/socket";
 
-export const handlelist = async (
+/**
+ * Returns list of online users relevant to the requester
+ * - user  -> list of online admins
+ * - admin -> list of online users
+ */
+export const handleList = async (
   socket: CustomSocket
 ): Promise<object[] | null> => {
-  const user = socket.user;
+  const { role } = socket.user;
 
-   if (user.role === "user") {
-    const adminList = (await UserStatus.find({ online: true })
+
+  // USER GET ONLINE ADMINS
+  
+  if (role === "Client") {
+    const adminList = await UserStatus.find({ online: true })
       .populate({
         path: "userId",
-        select:"role",
-        match: { role: "admin" }, 
-      }))
-      .filter(u => u.userId !== null);
+        select: "fullName email role",
+        match: { role: "admin" },
+      })
+      .lean();
 
-    return adminList.length > 0 ? adminList : null;
+    const filtered = adminList.filter(
+      (u) => u.userId !== null
+    );
+
+    return filtered.length > 0 ? filtered : null;
   }
 
-  const userlist = await UserStatus.find({ online: true })
-    .populate("userId", "fullName email"); 
+  // ADMIN GET ONLINE USERS
+ 
+  const userList = await UserStatus.find({ online: true })
+    .populate({
+      path: "userId",
+      select: "fullName email role",
+      match: { role: "user" },
+    })
+    .lean();
 
-  return userlist;
+  const filtered = userList.filter(
+    (u) => u.userId !== null
+  );
+
+  return filtered.length > 0 ? filtered : null;
 };

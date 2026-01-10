@@ -1,24 +1,24 @@
-import {io,Socket} from 'socket.io-client'
+import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL=import.meta.env.VITE_API_URL|| 'https://localhost:3000';
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:3000";
 
-let socket:Socket| null=null;
+let socket: Socket | null = null;
 
-export const socketConnection=(): Socket =>{
-    if(socket){
-        return socket;
-    }
+/**
+ * Create socket connection
+ */
+export const getSocket = (): Socket => {
+  if (socket) return socket;
 
-    socket=io(SOCKET_URL, {
-    auth: {
-      token:localStorage.getItem('token')
-    },
-    transports: ['websocket', 'polling'],
+  socket = io(SOCKET_URL, {
+    withCredentials: true,           
+    transports: ["websocket"],      
+    autoConnect: false,             
     reconnection: true,
     reconnectionAttempts: 5,
     reconnectionDelay: 1000,
-    autoConnect: true,
-  })
+  });
 
   return socket;
-}
+};

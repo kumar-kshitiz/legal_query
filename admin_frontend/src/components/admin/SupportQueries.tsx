@@ -1,273 +1,323 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Search, MoreVertical, Paperclip } from "lucide-react";
-import { socketConnection } from "@/lib/socket";
+import { MoreVertical, Paperclip, Search, Send } from "lucide-react";
+import { getSocket } from "../../lib/socket";
+import api from "@/config/api";
+import { useSearchParams } from "react-router-dom";
+import { updateQuery } from "@/lib/query.api";
 
-interface User {
-  id: number;
-  name: string;
-  avatar?: string;
-  lastMessage: string;
-  timestamp: string;
-  unread: number;
-  status: "online" | "offline";
+
+const socket = getSocket();
+
+interface Query {
+  _id: string;
+  subject: string;
+  question: string;
+  fullName: string; // person concerned
+  age: string;
+  gender: string;
+  city: string;
+  state: string;
+  issueCategory: string;
+  status: string;
+  userId: {
+    _id: string;
+    fullName: string; // account holder
+    email: string;
+  };
 }
 
-interface Message {
-  id: number;
-  senderId: number;
-  text: string;
-  timestamp: string;
-  isAdmin: boolean;
+interface ChatMessage {
+  _id: string;
+  queryId: string;
+  senderId: string;
+  senderRole: "Client" | "Admin";
+  message: string;
+  createdAt: string;
+  status: "sent" | "delivered" | "read";
 }
 
-interface SupportQueriesProps {
-  initialSelectedUserId?: number | null;
-}
+const normalizeMessage = (m: any): ChatMessage => ({
+  ...m,
+  _id: String(m._id),
+  queryId: String(m.queryId),
+  senderId: String(m.senderId),
+});
 
-const SupportQueries = ({ initialSelectedUserId = 1 }: SupportQueriesProps) => {
-  const [selectedUser, setSelectedUser] = useState<number | null>(initialSelectedUserId);
-  const [searchTerm, setSearchTerm] = useState("");
+const SupportQueries = () => {
+  const [queries, setQueries] = useState<Query[]>([]);
+  const [activeQuery, setActiveQuery] = useState<Query | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageInput, setMessageInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [searchParams] = useSearchParams();
+  const queryIdFromURL = searchParams.get("queryId");
+  const hasAdminReplied = (messages: ChatMessage[]) =>
+  messages.some((m) => m.senderRole === "Admin");
 
-  const users: User[] = [
-    {
-      id: 1,
-      name: "John Doe",
-      lastMessage: "I need help with my legal query",
-      timestamp: "10:30 AM",
-      unread: 2,
-      status: "online"
-    },
-    {
-      id: 2,
-      name: "Jane Smith",
-      lastMessage: "Thank you for your help!",
-      timestamp: "Yesterday",
-      unread: 0,
-      status: "offline"
-    },
-    {
-      id: 3,
-      name: "Mike Johnson",
-      lastMessage: "When can I expect a response?",
-      timestamp: "2 days ago",
-      unread: 1,
-      status: "online"
-    },
-    {
-      id: 4,
-      name: "Sarah Wilson",
-      lastMessage: "I have a question about property law",
-      timestamp: "3 days ago",
-      unread: 0,
-      status: "offline"
-    },
-    {
-      id: 5,
-      name: "Anonymous User",
-      lastMessage: "Need urgent legal assistance",
-      timestamp: "4 days ago",
-      unread: 3,
-      status: "online"
+
+  // socket setup 
+
+  useEffect(() => {
+    socket.connect();
+    socket.emit("connect_user");
+
+    socket.on("receive_message", (raw: any) => {
+      const msg = normalizeMessage(raw);
+      if (msg.queryId !== activeQuery?._id) return;
+
+      setMessages((prev) =>
+        prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]
+      );
+    });
+
+    socket.on("chat_history", ({ chats }) => {
+      const normalized = chats.map(normalizeMessage);
+      setMessages(normalized);
+    });
+
+    return () => {
+      socket.off("receive_message");
+      socket.off("chat_history");
+      socket.disconnect();
+    };
+  }, [activeQuery?._id]);
+
+  // fetch queries
+
+  useEffect(() => {
+    const loadQueries = async () => {
+      const res = await api.get("/queries");
+      setQueries(res.data);
+    };
+    loadQueries();
+  }, []);
+
+  // auto select first query
+
+  useEffect(() => {
+    if (!queries.length) return;
+    // console.log(queryIdFromURL);
+    // If navigated from QueryManagement
+    if (queryIdFromURL) {
+      const matchedQuery = queries.find(
+        (q) => q._id === queryIdFromURL
+      );
+      console.log("🔁 Queries reloaded", queries);
+
+    if (matchedQuery) {
+      setActiveQuery(matchedQuery);
+      return;
     }
-  ];
+  }
 
-  const messages: Message[] = [
-    {
-      id: 1,
-      senderId: 1,
-      text: "Hello, I need help with a legal query regarding property dispute",
-      timestamp: "10:25 AM",
-      isAdmin: false
-    },
-    {
-      id: 2,
-      senderId: 0,
-      text: "Hello! I'd be happy to help you. Could you please provide more details about your property dispute?",
-      timestamp: "10:26 AM",
-      isAdmin: true
-    },
-    {
-      id: 3,
-      senderId: 1,
-      text: "I'm having issues with my neighbor regarding boundary lines",
-      timestamp: "10:28 AM",
-      isAdmin: false
-    },
-    {
-      id: 4,
-      senderId: 0,
-      text: "I understand. This is a common property law issue. Let me connect you with our property law specialist.",
-      timestamp: "10:29 AM",
-      isAdmin: true
-    },
-    {
-      id: 5,
-      senderId: 1,
-      text: "I need help with my legal query",
-      timestamp: "10:30 AM",
-      isAdmin: false
-    }
-  ];
+  // Fallback (direct visit to chat page)
+  if (!activeQuery) {
+    setActiveQuery(queries[0]);
+  }
+}, [queries, queryIdFromURL]);
 
-  const filteredUsers = users.filter(user =>
-    user.name.toLowerCase().includes(searchTerm.toLowerCase())
+
+  // fetch History
+
+  useEffect(() => {
+    if (!activeQuery) return;
+    socket.emit("fetch_history", { queryId: activeQuery._id });
+  }, [activeQuery]);
+
+  // send message
+
+  const sendMessage = async () => {
+  if (!messageInput.trim() || !activeQuery) return;
+
+  console.log("📨 Admin replying to query:", activeQuery._id);
+
+  const alreadyAnswered = messages.some(
+    (m) => m.senderRole === "Admin"
   );
 
-  const selectedUserData = users.find(u => u.id === selectedUser);
+  
+  const tempMessage: ChatMessage = {
+    _id: `temp-${Date.now()}`,
+    queryId: activeQuery._id,
+    senderId: "admin",
+    senderRole: "Admin",
+    message: messageInput,
+    createdAt: new Date().toISOString(),
+    status: "sent",
+  };
 
-  const handleSendMessage = () => {
-    if (messageInput.trim()) {
-      // Handle sending message
-      console.log("Sending message:", messageInput);
-      setMessageInput("");
+  setMessages((prev) => [...prev, tempMessage]);
+
+  // Send chat message via socket
+  socket.emit("send_message", {
+    queryId: activeQuery._id,
+    receiverId: activeQuery.userId._id,
+    message: messageInput,
+  });
+
+  // UPDATE QUERY STATUS 
+  if (!alreadyAnswered && activeQuery.status !== "answered") {
+    console.log("✅ First admin reply → marking query as ANSWERED");
+
+    try {
+      const updatedQuery = await updateQuery(activeQuery._id, {
+        status: "answered",
+      });
+
+      console.log("✅ Query updated:", updatedQuery);
+
+      // Update local state
+      setQueries((prev) =>
+        prev.map((q) =>
+          q._id === activeQuery._id
+            ? { ...q, status: "answered" }
+            : q
+        )
+      );
+
+      setActiveQuery((prev) =>
+        prev ? { ...prev, status: "answered" } : prev
+      );
+    } catch (err) {
+      console.error("❌ Failed to update query status", err);
     }
-  };
+  }
 
-  const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
+  setMessageInput("");
+};
+
+
+  //scroll
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
 
   return (
-    <div className="space-y-6 h-full flex flex-col">
+    <div className="h-full flex flex-col gap-4">
+      {/* HEADER */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Support Queries</h1>
-        <p className="text-gray-600">Manage and respond to user queries</p>
+        <h1 className="text-3xl font-bold">Support Queries</h1>
+        <p className="text-muted-foreground">
+          Each conversation represents one legal query
+        </p>
       </div>
 
-      <Card className="flex-1 flex overflow-hidden">
-        {/* Users List - Left Side */}
+      <Card className="flex flex-1 overflow-hidden">
+        {/* ================= LEFT SIDEBAR ================= */}
         <div className="w-80 border-r flex flex-col">
-          {/* Search */}
           <div className="p-4 border-b">
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search users..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search queries…" className="pl-10" />
             </div>
           </div>
 
-          {/* Users ScrollArea */}
           <ScrollArea className="flex-1">
-            <div className="divide-y">
-              {filteredUsers.map((user) => (
-                <div
-                  key={user.id}
-                  onClick={() => setSelectedUser(user.id)}
-                  className={`p-4 cursor-pointer hover:bg-muted/50 transition-colors ${
-                    selectedUser === user.id ? "bg-muted" : ""
-                  }`}
-                >
-                  <div className="flex items-start space-x-3">
-                    <div className="relative">
-                      <Avatar>
-                        <AvatarImage src={user.avatar} />
-                        <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                      </Avatar>
-                      {user.status === "online" && (
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start mb-1">
-                        <h4 className="font-semibold text-sm truncate">{user.name}</h4>
-                        <span className="text-xs text-gray-500">{user.timestamp}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 truncate">{user.lastMessage}</p>
-                    </div>
-                    {user.unread > 0 && (
-                      <Badge className="ml-2 h-5 w-5 rounded-full p-0 flex items-center justify-center">
-                        {user.unread}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {queries.map((q) => (
+              <div
+                key={q._id}
+                onClick={() => setActiveQuery(q)}
+                className={`p-4 cursor-pointer space-y-1 border-b hover:bg-muted/50 ${
+                  activeQuery?._id === q._id ? "bg-muted" : ""
+                }`}
+              >
+                <h4 className="font-semibold text-sm truncate">
+                  {q.subject}
+                </h4>
+
+                <p className="text-sm text-muted-foreground truncate">
+                  {q.fullName} • {q.gender}, {q.age}
+                </p>
+
+                <p className="text-xs text-muted-foreground">
+                  By: {q.userId.fullName}
+                </p>
+              </div>
+            ))}
           </ScrollArea>
         </div>
 
-        {/* Chat Area - Right Side */}
-        {selectedUser ? (
+        {/* ================= RIGHT CHAT ================= */}
+        {activeQuery ? (
           <div className="flex-1 flex flex-col">
-            {/* Chat Header */}
-            <div className="p-4 border-b flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <Avatar>
-                  <AvatarImage src={selectedUserData?.avatar} />
-                  <AvatarFallback>{selectedUserData && getInitials(selectedUserData.name)}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-semibold">{selectedUserData?.name}</h3>
-                  <p className="text-sm text-gray-500">
-                    {selectedUserData?.status === "online" ? "Active now" : "Offline"}
-                  </p>
-                </div>
+            {/* CHAT HEADER */}
+            <div className="p-4 border-b space-y-1">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">{activeQuery.subject}</h3>
+                <Button variant="ghost" size="icon">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
               </div>
-              <Button variant="ghost" size="icon">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
+
+              <p className="text-sm text-muted-foreground">
+                For: {activeQuery.fullName} • {activeQuery.city},{" "}
+                {activeQuery.state}
+              </p>
+
+              <p className="text-xs text-muted-foreground">
+                Submitted by: {activeQuery.userId.fullName}
+              </p>
             </div>
 
-            {/* Messages Area */}
+            {/* MESSAGES */}
             <ScrollArea className="flex-1 p-4">
-              <div className="space-y-4">
-                {messages.map((message) => (
+              {messages.map((m, i) => {
+                const isAdmin = m.senderRole === "Admin";
+                return (
                   <div
-                    key={message.id}
-                    className={`flex ${message.isAdmin ? "justify-end" : "justify-start"}`}
+                    key={m._id}
+                    className={`mb-3 flex ${
+                      isAdmin ? "justify-end" : "justify-start"
+                    }`}
                   >
                     <div
-                      className={`max-w-[70%] rounded-lg p-3 ${
-                        message.isAdmin
+                      className={`max-w-[70%] rounded-lg p-3 text-sm ${
+                        isAdmin
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted"
                       }`}
                     >
-                      <p className="text-sm">{message.text}</p>
-                      <span className={`text-xs mt-1 block ${
-                        message.isAdmin ? "text-primary-foreground/70" : "text-muted-foreground"
-                      }`}>
-                        {message.timestamp}
-                      </span>
+                      {!isAdmin && i === 0 && (
+                        <span className="block text-xs text-muted-foreground mb-1">
+                          Question
+                        </span>
+                      )}
+                      {m.message}
+                      <div className="text-xs opacity-70 mt-1">
+                        {new Date(m.createdAt).toLocaleTimeString()}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
+                );
+              })}
+              <div ref={messagesEndRef} />
             </ScrollArea>
 
-            {/* Message Input */}
-            <div className="p-4 border-t">
-              <div className="flex space-x-2">
-                <Button variant="outline" size="icon">
-                  <Paperclip className="h-4 w-4" />
-                </Button>
-                <Input
-                  placeholder="Type a message..."
-                  value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                  className="flex-1"
-                />
-                <Button onClick={handleSendMessage}>
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
+            {/* INPUT */}
+            <div className="p-4 border-t flex gap-2">
+              <Button variant="outline" size="icon">
+                <Paperclip className="h-4 w-4" />
+              </Button>
+              <Input
+                placeholder="Type a message…"
+                value={messageInput}
+                onChange={(e) => setMessageInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+              />
+              <Button onClick={sendMessage}>
+                <Send className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-gray-500">
-            <p>Select a user to start chatting</p>
+          <div className="flex-1 flex items-center justify-center text-muted-foreground">
+            Select a query to start chatting
           </div>
         )}
       </Card>

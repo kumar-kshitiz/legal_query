@@ -1,14 +1,30 @@
- import { fetchAndMarkChatHistory } from "../DBservices/historyservices";
-import { getIO } from "../../Config/socketserver";
- 
-export const userhistory = async (userID: string) => {
-    try {
-      const io = getIO();
-      const chats = await fetchAndMarkChatHistory(userID);
-      io.to('admin_room').emit("chat_history", { chats });
-    } catch (err) {
-      console.error("Error fetching chat history:", err);
-      const io = getIO();
-      io.to('admin_room').emit("error", { message: "Failed to fetch chat history" });
-    }
+import { fetchAndMarkChatHistory } from "../DBservices/historyservices";
+import { CustomSocket } from "../types/socket";
+
+
+  // Send chat history for a specific query to the requester
+
+export const userhistory = async (
+  socket: CustomSocket,
+  queryId: string
+): Promise<void> => {
+  try {
+    const { id: currentUserId } = socket.user;
+
+    const { chats } = await fetchAndMarkChatHistory(
+      queryId,
+      currentUserId
+    );
+
+    socket.emit("chat_history", {
+      queryId,
+      chats,
+    });
+  } catch (err) {
+    console.error("Error fetching chat history:", err);
+
+    socket.emit("error", {
+      message: "Failed to fetch chat history",
+    });
+  }
 };

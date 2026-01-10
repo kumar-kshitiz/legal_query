@@ -1,52 +1,53 @@
-import {markMessagesDelivered } from "../DBservices/chatservices";
-import {markMessagesRead } from "../DBservices/chatservices";
+import {
+  markMessagesDelivered,
+  markMessagesRead,
+} from "../DBservices/chatservices";
 import { getIO } from "../../Config/socketserver";
 import { CustomSocket } from "../types/socket";
 
-export const handleread= async(messageIds: string[],socket:CustomSocket,senderId: string) => {
-  const { id: userId, role } = socket.user;
+
+  //  MARK MESSAGES AS READ
+
+
+export const handleread = async (
+  socket: CustomSocket,
+  messageIds: string[]
+): Promise<void> => {
+  const { id: currentUserId } = socket.user;
   const io = getIO();
 
-  await markMessagesRead(messageIds, userId);
+  // update DB
+  await markMessagesRead(messageIds, currentUserId);
 
-  messageIds.forEach((id) => {
-    if (role === "user") {
-      io.to("admin_room").emit("message_status", {
-        messageId: id,
-        status: "read",
-        userId,
-      });
-    } else if (role === "admin") {
-      if (senderId) {
-        io.to(senderId).emit("message_status", {
-          messageId: id,
-          status: "read",
-        });
-      }
-    }
+  // notify original senders
+  messageIds.forEach((messageId) => {
+    io.emit("message_status", {
+      messageId,
+      status: "read",
+      readerId: currentUserId,
+    });
   });
 };
 
-export const handledelivered= async(messageIds: string[],socket:CustomSocket,senderId: string) => {
-  const { id: userId, role } = socket.user;
+  //  MARK MESSAGES AS DELIVERED
+
+
+export const handledelivered = async (
+  socket: CustomSocket,
+  messageIds: string[]
+): Promise<void> => {
+  const { id: currentUserId } = socket.user;
   const io = getIO();
 
-  await markMessagesDelivered(messageIds, userId);
+  // update DB
+  await markMessagesDelivered(messageIds, currentUserId);
 
-  messageIds.forEach((id) => {
-    if (role === "user") {
-      io.to("admin_room").emit("message_status", {
-        messageId: id,
-        status: "delivered",
-        userId,
-      });
-    } else if (role === "admin") {
-      if (senderId) {
-        io.to(senderId).emit("message_status", {
-          messageId: id,
-          status: "delivered",
-        });
-      }
-    }
+  // notify original senders
+  messageIds.forEach((messageId) => {
+    io.emit("message_status", {
+      messageId,
+      status: "delivered",
+      receiverId: currentUserId,
+    });
   });
 };

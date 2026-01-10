@@ -1,41 +1,48 @@
-import { User } from "../../models/user.model";
-import { IChat,ChatModel } from "../../models/chat.model";
+import { Types } from "mongoose";
+import { IChat, ChatModel } from "../../models/chat.model";
 
 interface ChatHistoryResult {
   chats: IChat[];
-//   adminId: string;
 }
 
-export const fetchAndMarkChatHistory = async (userId: string): Promise<ChatHistoryResult> => {
+/**
+ * Fetch chat history for a query and mark messages as delivered
+ * This works for BOTH admin & user
+ */
+export const fetchAndMarkChatHistory = async (
+  queryId: string,
+  currentUserId: string
+): Promise<ChatHistoryResult> => {
   try {
-    // Fetch admin from DB
-    const admin = await User.findOne({ role: "admin" });
-    if (!admin) throw new Error("Admin not found");
-    const adminId = admin._id.toString();
+    const queryObjectId = new Types.ObjectId(queryId);
+    const userObjectId = new Types.ObjectId(currentUserId);
 
-    // Fetch chat history between admin and the user
+
+    // Fetch chat history
+
     const chats = await ChatModel.find({
-      $or: [
-        { from: adminId, to: userId },
-        { from: userId, to: adminId },
-      ],
-    }).sort({ timestamp: 1 });
+      queryId: queryObjectId,
+    })
+      .sort({ createdAt: 1 })
+      .lean();
 
-    // Mark all 'sent' messages from user -> admin as 'delivered'
-    await ChatModel.updateMany(
-      { from: userId, to: adminId, status: "sent" },
-      { $set: { status: "delivered" } }
-    );
+      //  Mark messages as DELIVERED
+      //  (messages sent to current user)
 
-    // Mark all 'sent' messages from admin -> user as 'delivered'
     await ChatModel.updateMany(
-      { from: adminId, to: userId, status: "sent" },
-      { $set: { status: "delivered" } }
+      {
+        queryId: queryObjectId,
+        receiverId: userObjectId,
+        status: "sent",
+      },
+      {
+        $set: { status: "delivered" },
+      }
     );
 
     return { chats };
   } catch (err) {
-    console.error("Error fetching and updating chat history:", err);
+    console.error("Error fetching chat history:", err);
     throw err;
   }
 };

@@ -1,58 +1,85 @@
-import { CustomSocket, ConnectionData } from "../types/socket";
+import { CustomSocket } from "../types/socket";
+
 import { handleChat } from "../wscontrollers/chat.controller";
 import {
-  handletyping,
-  handlestoptyping,
+  handleTyping,
+  handleStopTyping,
 } from "../wscontrollers/typing.controller";
 import {
-  handlejoin,
-  handledisableconnection,
+  handleJoin,
+  handleDisableConnection,
 } from "../wscontrollers/connection.controller";
-import { handleread,handledelivered } from "../wscontrollers/messagestatus.controller";
+import {
+  handleread,
+  handledelivered,
+} from "../wscontrollers/messagestatus.controller";
 import { userhistory } from "../wscontrollers/history.controller";
-import { User } from "../../models/user.model";
-import { handlelist } from "../DBservices/getuserslist";
+import { handleList } from "../DBservices/getuserslist";
 
 const handleConnection = (socket: CustomSocket) => {
-  let user: any;
-  socket.on("join", async () => {
-    user = await handlejoin(socket);
-    const list = await handlelist(socket);
-    socket.emit('online_users',list);
+  
+    //  SOCKET CONNECT
+ 
+
+  socket.on("connect_user", async () => {
+    await handleJoin(socket);
+
+    // send online users list
+    const list = await handleList(socket);
+    socket.emit("online_users", list);
   });
 
-  if (!user) return;
+    //  SEND MESSAGE
+ 
 
-  socket.on("chat", async (data: ConnectionData) => {
-    if(socket.user.role=='user'){
-      const admin = await User.findOne({ role: "admin" });
-      data.to=admin._id.toString()
+  socket.on("send_message", async (data) => {
+    await handleChat(socket, data);
+  });
+
+  
+    //  MESSAGE STATUS
+ 
+
+  socket.on("message_delivered", async (messageIds: string[]) => {
+    await handledelivered(socket, messageIds);
+  });
+
+  socket.on("message_read", async (messageIds: string[]) => {
+    await handleread(socket, messageIds);
+  });
+
+ 
+    //  TYPING INDICATORS
+ 
+
+  socket.on(
+    "typing",
+    ({ receiverId, queryId }: { receiverId: string; queryId: string }) => {
+      handleTyping(socket, receiverId, queryId);
     }
-    handleChat(socket, data);
+  );
+
+  socket.on(
+    "stop_typing",
+    ({ receiverId, queryId }: { receiverId: string; queryId: string }) => {
+      handleStopTyping(socket, receiverId, queryId);
+    }
+  );
+
+  
+    //  FETCH CHAT HISTORY
+ 
+
+  socket.on("fetch_history", async ({ queryId }) => {
+    await userhistory(socket, queryId);
   });
 
-  socket.on("delivered", (messageIds: string[],senderId:string) => {
-    handledelivered(messageIds, socket, senderId);
-  });
-
-  socket.on("read", (messageIds: string[],senderId:string) => {
-    handleread(messageIds, socket, senderId);
-  });
-
-  socket.on("typing", ( receiverId ) => {
-    handletyping( socket, receiverId );
-  });
-
-  socket.on("stop_typing", (receiverId) => {
-    handlestoptyping(socket,receiverId);
-  });
-
-  socket.on("fetch_history", async (userID: string) => {
-        await userhistory(userID);
-  });
+ 
+    //  DISCONNECT
+ 
 
   socket.on("disconnect", () => {
-    handledisableconnection(socket);
+    handleDisableConnection(socket);
   });
 };
 

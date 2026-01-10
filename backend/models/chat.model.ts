@@ -1,33 +1,109 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
+
+export type UserRole = "Client" | "Admin";
+
+export type MessageStatus =
+  | "sent"
+  | "delivered"
+  | "read";
+
+export type MediaType =
+  | "image"
+  | "video"
+  | "audio"
+  | "file";
+
 
 export interface IChat extends Document {
-  from: string;        
-  to: string;          
-  message?: string;    
-  media?: string;      
-  mediaType?: "image" | "video" | "audio" | "file";
-  status: "sent" | "delivered" | "read";
-  timestamp: Date;
+  queryId: Types.ObjectId;
+
+  senderId: Types.ObjectId;
+  senderRole: UserRole;
+
+  receiverId: Types.ObjectId;
+  receiverRole: UserRole;
+
+  message?: string;
+
+  media?: string;
+  mediaType?: MediaType;
+
+  status: MessageStatus;
+  seenAt?: Date | null;
+
+  createdAt: Date;
+  updatedAt: Date;
 }
+
 
 const ChatSchema = new Schema<IChat>(
   {
-    from: { type: String, required: true },
-    to: { type: String, required: true },
-    message: { type: String },
-    media: { type: String },
+    queryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Query",
+      required: true,
+      index: true,
+    },
+
+    senderId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      index: true,
+    },
+
+    senderRole: {
+      type: String,
+      enum: ["Client", "Admin"],
+      required: true,
+    },
+
+    receiverId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      index: true,
+    },
+
+    receiverRole: {
+      type: String,
+      enum: ["Client", "Admin"],
+      required: true,
+    },
+
+    message: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    media: {
+      type: String,
+      default: null,
+    },
+
     mediaType: {
       type: String,
       enum: ["image", "video", "audio", "file"],
+      default: null,
     },
+
     status: {
       type: String,
       enum: ["sent", "delivered", "read"],
       default: "sent",
+      index: true,
     },
-    timestamp: { type: Date, default: Date.now },
+
+    seenAt: {
+      type: Date,
+      default: null,
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-export const ChatModel = mongoose.model<IChat>("Chat", ChatSchema);
+export const ChatModel = mongoose.model<IChat>(
+  "Chat",
+  ChatSchema
+);
