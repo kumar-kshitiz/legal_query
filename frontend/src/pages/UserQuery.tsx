@@ -62,8 +62,8 @@ const UserQuery = () => {
   const [query, setQuery] = useState<QueryItem | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageInput, setMessageInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [, setLoading] = useState(false);
+  const [, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -231,7 +231,7 @@ const UserQuery = () => {
                   <div className="text-[10px] mt-1 flex justify-between">
                     <span className="uppercase">{q.status}</span>
                     <span>
-                      {new Date(q.createdAt).toLocaleDateString()}
+                      {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "-"}
                     </span>
                   </div>
                 </button>
@@ -281,10 +281,12 @@ const UserQuery = () => {
                             {m.message}
                           </div>
                           <p className="text-[10px] text-slate-400 mt-1">
-                            {new Date(m.createdAt).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {m.createdAt
+                              ? new Date(m.createdAt).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : ""}
                           </p>
                         </div>
                       </div>

@@ -4,6 +4,11 @@ export interface SigninResponse {
   token?: string;
   success?: boolean;
   message?: string;
+  user?: {
+    id: string;
+    email: string;
+    role: "Client" | "Admin";
+  };
 }
 
 export const signIn = async (email: string, password: string): Promise<SigninResponse> => {

@@ -172,9 +172,9 @@ const UserDashboard = () => {
                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest border ${getStatusConfig(q.status)}`}>
                             {statusOptions.find(s => s.key === q.status)?.label || q.status}
                          </span>
-                         <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                            <Clock size={12} /> {new Date(q.createdAt).toLocaleDateString()}
-                         </span>
+                 <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+                   <Clock size={12} /> {q.createdAt ? new Date(q.createdAt).toLocaleDateString() : "-"}
+                 </span>
                       </div>
                       <h3 className="text-xl font-bold text-[#28475A] group-hover:text-black transition-colors leading-tight">
                         {q.subject || "Legal Inquiry"}

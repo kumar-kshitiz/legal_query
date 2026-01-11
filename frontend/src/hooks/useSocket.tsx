@@ -113,12 +113,12 @@ export const useSocket = () => {
   };
 
   const markDelivered = (messageIds: string[], senderId?: string) => {
-    emitDelivered(messageIds, senderId);
+    emitDelivered(messageIds);
     setMessages((prev) => prev.map((m) => (messageIds.includes(m._id || "") ? { ...m, status: "delivered" } : m)));
   };
 
   const markRead = (messageIds: string[], senderId?: string) => {
-    emitRead(messageIds, senderId);
+    emitRead(messageIds);
     setMessages((prev) => prev.map((m) => (messageIds.includes(m._id || "") ? { ...m, status: "read" } : m)));
   };
 

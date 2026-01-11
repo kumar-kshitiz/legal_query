@@ -18,7 +18,7 @@ export default function LoginPage() {
     try {
       const data = await signIn(email, password);
       // console.log("hhhhhh",data);
-      if (data.user.role === "Admin"){
+      if (data.user?.role === "Admin"){
         window.location.href = "http://localhost:8080/admin";
         return;
       } 
