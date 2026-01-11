@@ -1,8 +1,35 @@
 import { Types } from "mongoose";
-import { IChat, ChatModel } from "../../models/chat.model";
+import { ChatModel } from "../../models/chat.model";
+import {
+  UserRole,
+  MessageStatus,
+  MediaType,
+} from "../../models/chat.model";
+
+interface IChatLean {
+  _id?: unknown;
+  queryId: Types.ObjectId | string;
+
+  senderId: Types.ObjectId | string;
+  senderRole: UserRole;
+
+  receiverId: Types.ObjectId | string;
+  receiverRole: UserRole;
+
+  message?: string | null;
+
+  media?: string | null;
+  mediaType?: MediaType | null;
+
+  status: MessageStatus;
+  seenAt?: Date | null;
+
+  createdAt?: Date;
+  updatedAt?: Date;
+}
 
 interface ChatHistoryResult {
-  chats: IChat[];
+  chats: IChatLean[];
 }
 
 /**
