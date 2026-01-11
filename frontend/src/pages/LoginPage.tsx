@@ -4,7 +4,6 @@ import { Button } from "../components/ui/Button";
 import { useState } from "react";
 import { signIn } from "../lib/login.api";
 
-
 export default function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -21,9 +20,7 @@ export default function LoginPage() {
       if (data.user?.role === "Admin"){
         window.location.href = "http://localhost:8080/admin";
         return;
-      } 
-      else navigate("/profile");
-      
+      } else navigate("/profile");
     } catch (err: any) {
       setError(err?.message || "Sign in failed");
     } finally {
@@ -34,7 +31,7 @@ export default function LoginPage() {
   const handleGoogleSignin = () => {
     // Redirect to backend Google OAuth endpoint (use Vite env variable)
     const backendUrl = (import.meta as any).env?.VITE_API_URL || "http://localhost:3000";
-    window.location.href = `${backendUrl}/auth/google`;
+    window.location.href = `${backendUrl}/api/auth/google`;
   };
 
   return (
@@ -42,9 +39,7 @@ export default function LoginPage() {
       <Navbar />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="bg-[#0F1C24E8] rounded-2xl shadow-xl w-full max-w-md p-8 font-['Segoe_UI']">
-          <h2 className="text-white text-xl font-semibold mb-6">
-            Welcome Back
-          </h2>
+          <h2 className="text-white text-xl font-semibold mb-6">Welcome Back</h2>
 
           <Button
             onClick={handleGoogleSignin}
@@ -71,9 +66,7 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="block text-sm text-gray-300 mb-1">
-                Password
-              </label>
+              <label className="block text-sm text-gray-300 mb-1">Password</label>
               <input
                 type="password"
                 value={password}
@@ -86,21 +79,13 @@ export default function LoginPage() {
 
           {error && <p className="text-red-400 text-sm mt-3">{error}</p>}
 
-          <Button
-            onClick={handleSignin}
-            variant="Blue"
-            className="w-full mt-8"
-            disabled={loading}
-          >
+          <Button onClick={handleSignin} variant="Blue" className="w-full mt-8" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </Button>
 
           <p className="text-gray-400 text-xs text-center mt-4">
             Don’t have an account?{" "}
-            <span
-              onClick={() => navigate("/signup")}
-              className="text-[#4FC1FF] cursor-pointer hover:underline"
-            >
+            <span onClick={() => navigate("/signup")} className="text-[#4FC1FF] cursor-pointer hover:underline">
               Sign up
             </span>
           </p>

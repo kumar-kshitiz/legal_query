@@ -41,7 +41,7 @@ const app: Application = express();
 
 app.use(
   cors({
-    origin: ["http://localhost:8080", "http://localhost:5173"],
+    origin: [process.env.USER_FRONTEND_URL, "http://localhost:8080", "http://localhost:5173"],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
