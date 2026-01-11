@@ -19,7 +19,15 @@ export const createChat = async (
     const senderRole = socket.user.role;
     const receiverRole = senderRole === "Client" ? "Admin" : "Client";
 
-    if (!queryId || !message?.trim()) return null;
+    if (!queryId || !message || !message.trim()) {
+      socket.emit("error", { message: "Invalid payload" });
+      return null;
+    }
+
+    if (!data.receiverId) {
+      socket.emit("error", { message: "Receiver id missing" });
+      return null;
+    }
 
     /* ===============================
        1️⃣ FETCH QUERY
@@ -41,9 +49,7 @@ export const createChat = async (
     /* ===============================
        3️⃣ GET LAST MESSAGE
     =============================== */
-    const lastChat = await ChatModel
-      .findOne({ queryId })
-      .sort({ createdAt: -1 });
+    const lastChat = await ChatModel.findOne({ queryId }).sort({ createdAt: -1 });
 
     /* ===============================
        4️⃣ CLIENT PERMISSION RULES
@@ -79,8 +85,8 @@ export const createChat = async (
       receiverRole,
 
       message,
-      media: data.media || null,
-      mediaType: data.mediaType || null,
+      media: data.media ?? null,
+      mediaType: data.mediaType ?? null,
 
       status: "sent",
     });
@@ -106,18 +112,23 @@ export const createChat = async (
 export const markMessagesRead = async (
   messageIds: string[],
   userId: string
-) => {
-  await ChatModel.updateMany(
-    {
-      _id: { $in: messageIds },
-      receiverId: new Types.ObjectId(userId),
-      status: { $ne: "read" },
-    },
-    {
-      status: "read",
-      seenAt: new Date(),
-    }
-  );
+): Promise<void> => {
+  try {
+    const objectIds = messageIds.map((id) => new Types.ObjectId(id));
+    await ChatModel.updateMany(
+      {
+        _id: { $in: objectIds },
+        receiverId: new Types.ObjectId(userId),
+        status: { $ne: "read" },
+      },
+      {
+        status: "read",
+        seenAt: new Date(),
+      }
+    );
+  } catch (err) {
+    console.error("markMessagesRead error:", err);
+  }
 };
 
 
@@ -126,15 +137,20 @@ export const markMessagesRead = async (
 export const markMessagesDelivered = async (
   messageIds: string[],
   userId: string
-) => {
-  await ChatModel.updateMany(
-    {
-      _id: { $in: messageIds },
-      receiverId: new Types.ObjectId(userId),
-      status: "sent",
-    },
-    {
-      status: "delivered",
-    }
-  );
+): Promise<void> => {
+  try {
+    const objectIds = messageIds.map((id) => new Types.ObjectId(id));
+    await ChatModel.updateMany(
+      {
+        _id: { $in: objectIds },
+        receiverId: new Types.ObjectId(userId),
+        status: "sent",
+      },
+      {
+        status: "delivered",
+      }
+    );
+  } catch (err) {
+    console.error("markMessagesDelivered error:", err);
+  }
 };

@@ -1,10 +1,11 @@
 import { Types } from "mongoose";
-import { UserStatus } from "../../models/userstatus.model";
+import { UserStatus, IUserStatus } from "../../models/userstatus.model";
 
-  //  Mark User Online
-
-export const updateOnlineStatus = async (userId: string) => {
-  await UserStatus.findOneAndUpdate(
+//  Mark User Online
+export const updateOnlineStatus = async (
+  userId: string
+): Promise<IUserStatus | null> => {
+  const res = await UserStatus.findOneAndUpdate(
     { userId: new Types.ObjectId(userId) },
     {
       online: true,
@@ -14,14 +15,16 @@ export const updateOnlineStatus = async (userId: string) => {
       upsert: true,
       new: true,
     }
-  );
+  ).exec();
+
+  return res;
 };
 
-
-  //  Mark User Offline
-
-export const updateOfflineStatus = async (userId: string) => {
-  await UserStatus.findOneAndUpdate(
+//  Mark User Offline
+export const updateOfflineStatus = async (
+  userId: string
+): Promise<IUserStatus | null> => {
+  const res = await UserStatus.findOneAndUpdate(
     { userId: new Types.ObjectId(userId) },
     {
       online: false,
@@ -31,5 +34,7 @@ export const updateOfflineStatus = async (userId: string) => {
       upsert: true,
       new: true,
     }
-  );
+  ).exec();
+
+  return res;
 };
