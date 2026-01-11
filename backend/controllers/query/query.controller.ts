@@ -32,6 +32,26 @@ export const getQuery = async (req: Request, res: Response) => {
   }
 };
 
+export const getMyQueries = async (req: Request, res: Response) => {
+  try {
+    // user id injected by auth middleware
+    // console.log("aer");
+    const userId = (req as any).user?.userId;
+    // console.log(userId);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const queries = await Query.find({ userId })
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(queries);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to fetch user queries" });
+  }
+};
+
 // POST /api/query
 export const createQuery = async (req: Request, res: Response) => {
   try {

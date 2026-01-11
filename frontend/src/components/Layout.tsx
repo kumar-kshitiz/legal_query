@@ -12,7 +12,10 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../lib/auth.api";
 import { useAuth } from "../hooks/useAuth";
-import  hashSeed  from "../config/avatar";
+import hashSeed from "../config/avatar";
+import { fetchMyQueries } from "../lib/query.api";
+import type { QueryItem } from "../lib/query.api";
+
 interface LayoutProps {
   children: React.ReactNode;
   activeTab: string;
@@ -30,14 +33,6 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
     }
   }, [user]);
 
-  const menuItems = [
-    { name: "Home Page", icon: <FaHome />, path: "/" },
-    { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery" },
-    { name: "Dashboard", icon: <FaTachometerAlt />, path: "/UserDashboard" },
-    { name: "Profile", icon: <FaUser />, path: "/Profile" },
-    { name: "About", icon: <FaInfoCircle />, path: "/about" },
-  ];
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -45,6 +40,36 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
       navigate("/login");
     }
   };
+
+  
+  //  Handle Responses click
+  // Navigate to non-closed query if exists
+  
+  const handleResponsesClick = async () => {
+    try {
+      const queries: QueryItem[] = await fetchMyQueries();
+
+      const activeQuery = queries.find(
+        (q) => q.status !== "closed"
+      );
+
+      if (activeQuery) {
+        navigate(`/UserQuery?queryId=${activeQuery._id}`);
+      } else {
+        navigate("/UserQuery");
+      }
+    } catch {
+      navigate("/UserQuery");
+    }
+  };
+
+  const menuItems = [
+    { name: "Home Page", icon: <FaHome />, path: "/" },
+    { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery" },
+    // { name: "Dashboard", icon: <FaTachometerAlt />, path: "/UserDashboard" },
+    { name: "Profile", icon: <FaUser />, path: "/Profile" },
+    { name: "About", icon: <FaInfoCircle />, path: "/about" },
+  ];
 
   return (
     <div className="min-h-screen font-[Manrope] flex flex-col bg-[#F9FCFF] text-[#0D171C] relative overflow-x-hidden">
@@ -75,25 +100,42 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
               className="w-10 h-10 rounded-full"
             />
             <span className="font-semibold">
-              {loading ? "Loading..." : user?.fullName || user?.FirstName || "User"}
+              {loading
+                ? "Loading..."
+                : user?.fullName || user?.FirstName || "User"}
             </span>
           </div>
 
           <nav className="flex flex-col w-full space-y-2">
-            {menuItems.map((item) => (
-              <Link
-                key={item.name}
-                to={item.path}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md ${
-                  activeTab === item.name
-                    ? "bg-[#E5F0F5] font-medium"
-                    : "hover:bg-gray-100"
-                }`}
-              >
-                {item.icon}
-                <span>{item.name}</span>
-              </Link>
-            ))}
+            {menuItems.map((item) =>
+              item.name === "Responses" ? (
+                <button
+                  key={item.name}
+                  onClick={handleResponsesClick}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-md text-left ${
+                    activeTab === item.name
+                      ? "bg-[#E5F0F5] font-medium"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.name}</span>
+                </button>
+              ) : (
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-md ${
+                    activeTab === item.name
+                      ? "bg-[#E5F0F5] font-medium"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.name}</span>
+                </Link>
+              )
+            )}
           </nav>
 
           {/* Logout (Desktop) */}
@@ -127,20 +169,39 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
         </div>
 
         <div className="flex flex-col px-6 py-6 space-y-4 text-base">
-          {menuItems.map((item) => (
-            <Link
-              key={item.name}
-              to={item.path}
-              onClick={() => setMenuOpen(false)}
-              className={`flex items-center gap-3 ${
-                activeTab === item.name
-                  ? "text-[#4FC1FF] font-medium"
-                  : "hover:text-[#4FC1FF]"
-              }`}
-            >
-              {item.icon} {item.name}
-            </Link>
-          ))}
+          {menuItems.map((item) =>
+            item.name === "Responses" ? (
+              <button
+                key={item.name}
+                onClick={() => {
+                  setMenuOpen(false);
+                  handleResponsesClick();
+                }}
+                className={`flex items-center gap-3 ${
+                  activeTab === item.name
+                    ? "text-[#4FC1FF] font-medium"
+                    : "hover:text-[#4FC1FF]"
+                }`}
+              >
+                {item.icon}
+                {item.name}
+              </button>
+            ) : (
+              <Link
+                key={item.name}
+                to={item.path}
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-3 ${
+                  activeTab === item.name
+                    ? "text-[#4FC1FF] font-medium"
+                    : "hover:text-[#4FC1FF]"
+                }`}
+              >
+                {item.icon}
+                {item.name}
+              </Link>
+            )
+          )}
 
           {/* Logout (Mobile) */}
           <button

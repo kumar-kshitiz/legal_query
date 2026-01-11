@@ -1,4 +1,5 @@
 import { ChatModel, IChat } from "../../models/chat.model";
+import queryModel from "../../models/query.model";
 import { ConnectionData, CustomSocket } from "../types/socket";
 import { Types } from "mongoose";
 
@@ -14,24 +15,83 @@ export const createChat = async (
       throw new Error("Socket user not found");
     }
 
-    const senderRole = socket.user.role; 
+    const { queryId, message } = data;
+    const senderRole = socket.user.role;
     const receiverRole = senderRole === "Client" ? "Admin" : "Client";
 
-    const chat = await ChatModel.create({
-      queryId: new Types.ObjectId(data.queryId),
+    if (!queryId || !message?.trim()) return null;
 
-      senderId: socket.user.id,
+    /* ===============================
+       1️⃣ FETCH QUERY
+    =============================== */
+    const query = await queryModel.findById(queryId);
+    if (!query) {
+      socket.emit("error", { message: "Query not found" });
+      return null;
+    }
+
+    /* ===============================
+       2️⃣ BLOCK CLOSED QUERY
+    =============================== */
+    if (query.status === "closed") {
+      socket.emit("error", { message: "Query is closed" });
+      return null;
+    }
+
+    /* ===============================
+       3️⃣ GET LAST MESSAGE
+    =============================== */
+    const lastChat = await ChatModel
+      .findOne({ queryId })
+      .sort({ createdAt: -1 });
+
+    /* ===============================
+       4️⃣ CLIENT PERMISSION RULES
+    =============================== */
+    if (senderRole === "Client") {
+      // ❌ Client cannot start conversation
+      if (!lastChat) {
+        socket.emit("error", {
+          message: "Wait for admin reply",
+        });
+        return null;
+      }
+
+      // ❌ Client cannot send twice
+      if (lastChat.senderRole !== "Admin") {
+        socket.emit("error", {
+          message: "Wait for admin response",
+        });
+        return null;
+      }
+    }
+
+    /* ===============================
+       5️⃣ CREATE CHAT
+    =============================== */
+    const chat = await ChatModel.create({
+      queryId: new Types.ObjectId(queryId),
+
+      senderId: new Types.ObjectId(socket.user.id),
       senderRole,
 
       receiverId: new Types.ObjectId(data.receiverId),
       receiverRole,
 
-      message: data.message || null,
+      message,
       media: data.media || null,
       mediaType: data.mediaType || null,
 
       status: "sent",
     });
+
+    /* ===============================
+       6️⃣ AUTO-UPDATE QUERY STATUS
+    =============================== */
+    if (senderRole === "Admin" && query.status === "pending") {
+      query.status = "answered";
+      await query.save();
+    }
 
     return chat;
   } catch (err) {

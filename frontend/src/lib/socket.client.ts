@@ -1,90 +1,44 @@
 import { io, Socket } from "socket.io-client";
 
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:3000/";
+
 let socket: Socket | null = null;
 
-export const connectSocket = (token?: string) => {
+
+  // Get singleton socket instance
+ 
+export const getSocket = (): Socket => {
   if (socket) return socket;
-  try {
-    socket = io("http://localhost:3000", {
-      path: "/socket.io",
-      transports: ["websocket"],
-      auth: { token },
-      withCredentials: true,
-      autoConnect: true,
-    });
 
-    socket.on("connect", () => {
-      // connected
-    });
+  socket = io(SOCKET_URL, {
+    withCredentials: true,     // cookie-based auth
+    transports: ["websocket"],
+    autoConnect: false,        // IMPORTANT
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+  });
 
-    socket.on("connect_error", (err) => {
-      console.error("Socket connect error:", err);
-    });
+  return socket;
+};
 
-    socket.on("error", (err) => {
-      console.error("Socket error:", err);
-    });
 
-    return socket;
-  } catch (err) {
-    console.error("Failed to create socket:", err);
-    return null as any;
+  // Connect socket explicitly 
+ 
+export const connectSocket = () => {
+  const s = getSocket();
+  if (!s.connected) {
+    s.connect();
+    s.emit("connect_user");   // backend expects this
   }
 };
 
+
+  // Disconnect  
+ 
 export const disconnectSocket = () => {
   if (socket) {
     socket.disconnect();
-    socket = null;
   }
-};
-
-export const getSocket = (): Socket | null => socket;
-
-export const sendChat = (payload: { to: string; text: string; tempId?: string }) => {
-  try {
-    if (!socket) throw new Error("Socket not connected");
-    socket.emit("chat", payload);
-    return true;
-  } catch (err) {
-    console.error("Failed to send chat:", err);
-    return false;
-  }
-};
-
-export const emitDelivered = (messageIds: string[], senderId?: string) => {
-  try {
-    if (!socket) throw new Error("Socket not connected");
-    socket.emit("delivered", messageIds, senderId);
-    return true;
-  } catch (err) {
-    console.error("Failed to emit delivered:", err);
-    return false;
-  }
-};
-
-export const emitRead = (messageIds: string[], senderId?: string) => {
-  try {
-    if (!socket) throw new Error("Socket not connected");
-    socket.emit("read", messageIds, senderId);
-    return true;
-  } catch (err) {
-    console.error("Failed to emit read:", err);
-    return false;
-  }
-};
-
-export const joinRoom = () => {
-  if (!socket) return;
-  socket.emit("join");
-};
-
-export default {
-  connectSocket,
-  disconnectSocket,
-  getSocket,
-  sendChat,
-  emitDelivered,
-  emitRead,
-  joinRoom,
 };

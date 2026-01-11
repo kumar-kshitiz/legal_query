@@ -28,8 +28,10 @@ export interface Query {
   urgencyLevel: QueryUrgency;
   status: QueryStatus;
   document?: FileMetadata;
-  tags: string;
-  answer?: string;
+  age:number;
+  gender:string;
+  city:string;
+  state:string;
   createdAt?: string;
   updatedAt?: string;
 }

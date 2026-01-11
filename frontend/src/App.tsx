@@ -12,7 +12,7 @@ import Miscellaneous from './pages/Miscellaneous';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ProfilePage from './pages/ProfilePage';
-import UserDashboard from './pages/UserDashboard';
+// import UserDashboard from './pages/UserDashboard';
 import UserQuery from './pages/UserQuery';
 import GoogleCallback from './pages/GoogleCallback';
 import ProtectedRoute from './routes/ProtectedRoute'; // ✅ ADD
@@ -60,14 +60,14 @@ function App() {
           }
         />
 
-        <Route
+        {/* <Route
           path="/UserDashboard"
           element={
             <ProtectedRoute>
               <UserDashboard />
             </ProtectedRoute>
           }
-        />
+        /> */}
 
         <Route
           path="/UserQuery"

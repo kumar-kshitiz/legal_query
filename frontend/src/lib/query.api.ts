@@ -35,6 +35,11 @@ export const fetchQuery = async (id: string): Promise<QueryItem> => {
   return resp.data;
 };
 
+export const fetchMyQueries = async (): Promise<QueryItem[]> => {
+  const resp = await api.get<QueryItem[]>("/queries/me");
+  return resp.data;
+};
+
 export const createQuery = async (payload: Partial<QueryItem>): Promise<QueryItem> => {
   const resp = await api.post<QueryItem>(`/queries`, payload);
   return resp.data;

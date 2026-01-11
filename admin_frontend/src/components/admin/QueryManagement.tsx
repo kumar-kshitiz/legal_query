@@ -38,11 +38,11 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedQuery, setSelectedQuery] = useState<Query | null>(null);
   const [queries, setQueries] = useState<Query[]>([]);
-  const [response, setResponse] = useState<string>("");
+  
   const [statusEdit, setStatusEdit] = useState<QueryStatus>("pending");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
-  const [editFields, setEditFields] = useState<Partial<Query>>({});
+
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -75,8 +75,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
       'Subject',
       'Description',
       'Status',
-      'Tags',
-      'Response'
+      
     ];
 
     const csvContent = [
@@ -90,8 +89,10 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
         `"${(query.question || '').replace(/"/g, '""')}"`,
         `"${query.urgencyLevel || ''}"`,
         `"${query.status || ''}"`,
-        `"${query.tags || ''}"`,
-        `"${(query.answer || '').replace(/"/g, '""')}"`,
+        `"${query.age || ''}"`,
+        `"${query.gender || ''}"`,
+        `"${query.city || ''}"`,
+        `"${(query.status || '').replace(/"/g, '""')}"`,
       ].join(','))
     ].join('\n');
 
@@ -178,7 +179,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
 
   let updatedQuery = latestQuery;
 
-  // 🔥 AUTO MOVE PENDING → IN PROGRESS ON VIEW
+  // AUTO MOVE PENDING - IN PROGRESS ON VIEW
   if (mode === "view" && latestQuery.status === "pending") {
     try {
       updatedQuery = await updateQuery(latestQuery._id, {
@@ -198,23 +199,10 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   }
 
   setSelectedQuery(updatedQuery);
-  setResponse(updatedQuery.answer ?? "");
   setStatusEdit(updatedQuery.status);
   setDialogMode(mode);
 
-  if (mode === "edit") {
-    setEditFields({
-      fullName: updatedQuery.fullName,
-      email: updatedQuery.email,
-      issueCategory: updatedQuery.issueCategory,
-      urgencyLevel: updatedQuery.urgencyLevel,
-      subject: updatedQuery.subject,
-      question: updatedQuery.question,
-      tags: updatedQuery.tags,
-    });
-  } else {
-    setEditFields({});
-  }
+  
 
   setDialogOpen(true);
 };
@@ -224,61 +212,36 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     setDialogOpen(false);
     setDialogMode(null);
     setSelectedQuery(null);
-    setEditFields({});
   };
 
   // View: allow status and response update (but not other fields)
   const handleStatusChange = async (newStatus: string) => {
-    if (!selectedQuery) return;
-    setStatusEdit(newStatus as QueryStatus);
-    try {
-      const updated = await updateQuery(selectedQuery._id, { status: newStatus as QueryStatus });
-      setQueries(qs =>
-        qs.map(q => q._id === selectedQuery._id ? updated : q)
-      );
-      toast({ title: "Status updated", variant: "default" });
-    } catch {
-      toast({ title: "Status update failed", variant: "destructive" });
-    }
-  };
+  if (!selectedQuery) return;
 
-  const handleSendResponse = async () => {
-    if (!selectedQuery) return;
-    try {
-      const updated = await updateQuery(selectedQuery._id, { answer: response });
-      setQueries(qs =>
-        qs.map(q => q._id === selectedQuery._id ? updated : q)
-      );
-      toast({ title: "Response sent", variant: "default" });
-      closeDialog();
-    } catch {
-      toast({ title: "Failed to send response", variant: "destructive" });
-    }
-  };
+  // Block everything except closing
+  if (newStatus !== "closed") return;
 
-  // Edit: allow full editing of fields, and save all changes
-  const handleEditField = (field: keyof Query, value: any) => {
-    setEditFields(e => ({ ...e, [field]: value }));
-  };
+  // Already closed - do nothing
+  if (selectedQuery.status === "closed") return;
 
-  const handleSaveEdit = async () => {
-    if (!selectedQuery) return;
-    try {
-      // Only send fields that can be edited
-      const updated = await updateQuery(selectedQuery._id, {
-        ...editFields,
-        status: statusEdit,
-        answer: response,
-      });
-      setQueries(qs =>
-        qs.map(q => q._id === selectedQuery._id ? updated : q)
-      );
-      toast({ title: "Query updated", variant: "default" });
-      closeDialog();
-    } catch {
-      toast({ title: "Update failed", variant: "destructive" });
-    }
-  };
+  setStatusEdit("closed");
+
+  try {
+    const updated = await updateQuery(selectedQuery._id, {
+      status: "closed",
+    });
+
+    setQueries(qs =>
+      qs.map(q => q._id === selectedQuery._id ? updated : q)
+    );
+
+    setSelectedQuery(updated);
+    toast({ title: "Query closed", variant: "default" });
+  } catch {
+    toast({ title: "Failed to close query", variant: "destructive" });
+  }
+};
+
 
   const handleDelete = async (id: string) => {
     if (!window.confirm("Delete this query?")) return;
@@ -299,12 +262,28 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
         <div className="space-y-3 sm:space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
             <div>
-              <Label className="text-xs sm:text-sm">User</Label>
+              <Label className="text-xs sm:text-sm">Full Name</Label>
               <p className="text-xs sm:text-sm mt-1">{selectedQuery.fullName}</p>
             </div>
             <div>
               <Label className="text-xs sm:text-sm">Email</Label>
               <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.email}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Phone</Label>
+              <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.phone}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">Age</Label>
+              <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.age}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">City</Label>
+              <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.city}</p>
+            </div>
+            <div>
+              <Label className="text-xs sm:text-sm">State</Label>
+              <p className="text-xs sm:text-sm mt-1 truncate">{selectedQuery.state}</p>
             </div>
             <div>
               <Label className="text-xs sm:text-sm">Category</Label>
@@ -321,137 +300,54 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
             <p className="text-xs sm:text-sm mt-1">{selectedQuery.question}</p>
           </div>
           <div>
-            <Label className="text-xs sm:text-sm">Status</Label>
-            <Select value={statusEdit} onValueChange={handleStatusChange}>
-              <SelectTrigger className="mt-1 h-8 sm:h-9 text-xs sm:text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {statusEdit === "pending" && (
-                  <SelectItem value="pending">Pending</SelectItem>
-                )}
-                <SelectItem value="in progress">In Progress</SelectItem>
-                <SelectItem value="answered">Answered</SelectItem>
-                <SelectItem value="closed">Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label className="text-xs sm:text-sm">Response</Label>
-            <Textarea
-              placeholder="Type your response here..."
-              value={response}
-              onChange={e => setResponse(e.target.value)}
-              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
-            />
-          </div>
+  <Label className="text-xs sm:text-sm">Status</Label>
+
+  <Select
+    value={statusEdit}
+    onValueChange={handleStatusChange}
+    disabled={statusEdit === "closed"} 
+  >
+    <SelectTrigger className="mt-1 h-8 sm:h-9 text-xs sm:text-sm">
+      <SelectValue />
+    </SelectTrigger>
+
+    <SelectContent>
+      {/* show current status as read-only */}
+      <SelectItem value={statusEdit}>
+        {statusEdit}
+      </SelectItem>
+
+      {/* ONLY allow closing */}
+      {statusEdit !== "closed" && (
+        <SelectItem value="closed">Closed</SelectItem>
+      )}
+    </SelectContent>
+  </Select>
+</div>
+
+         
           <div className="flex flex-col xs:flex-row gap-2 pt-2 sm:pt-4">
             <Button variant="outline" className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={closeDialog}>Close</Button>
-            <Button className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={handleSendResponse}>Send Response</Button>
           </div>
         </div>
       );
     } else if (dialogMode === "edit") {
       return (
         <div className="space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-            <div>
-              <Label className="text-xs sm:text-sm">User</Label>
-              <Input
-                type="text"
-                className="text-xs sm:text-sm mt-1"
-                value={editFields.fullName || ""}
-                onChange={e => handleEditField("fullName", e.target.value)}
-              />
-            </div>
-            <div>
-              <Label className="text-xs sm:text-sm">Email</Label>
-              <Input
-                type="email"
-                className="text-xs sm:text-sm mt-1"
-                value={editFields.email || ""}
-                onChange={e => handleEditField("email", e.target.value)}
-              />
-            </div>
-            <div>
-              <Label className="text-xs sm:text-sm">Category</Label>
-              <Input
-                type="text"
-                className="text-xs sm:text-sm mt-1"
-                value={editFields.issueCategory || ""}
-                onChange={e => handleEditField("issueCategory", e.target.value)}
-              />
-            </div>
-            <div>
-              <Label className="text-xs sm:text-sm"></Label>
-              <Select
-                value={editFields.urgencyLevel || ""}
-                onValueChange={v => handleEditField("urgencyLevel", v)}
-              >
-                <SelectTrigger className="mt-1 h-8 text-xs sm:text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Critical">Critical</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="Low">Low</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div>
-            <Label className="text-xs sm:text-sm">Subject</Label>
-            <Input
-              type="text"
-              className="text-xs sm:text-sm mt-1"
-              value={editFields.subject || ""}
-              onChange={e => handleEditField("subject", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label className="text-xs sm:text-sm">Description</Label>
-            <Textarea
-              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
-              value={editFields.question || ""}
-              onChange={e => handleEditField("question", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label className="text-xs sm:text-sm">Tags</Label>
-            <Input
-              type="text"
-              className="text-xs sm:text-sm mt-1"
-              value={editFields.tags || ""}
-              onChange={e => handleEditField("tags", e.target.value)}
-            />
-          </div>
+          
+         
           <div>
             <Label className="text-xs sm:text-sm">Status</Label>
             <Select value={statusEdit} onValueChange={v => setStatusEdit(v as QueryStatus)}>
               <SelectTrigger className="mt-1 h-8 text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="in progress">In Progress</SelectItem>
-                <SelectItem value="answered">Answered</SelectItem>
-                <SelectItem value="closed">Closed</SelectItem>
-              </SelectContent>
+              
             </Select>
           </div>
-          <div>
-            <Label className="text-xs sm:text-sm">Response</Label>
-            <Textarea
-              placeholder="Type your response here..."
-              value={response}
-              onChange={e => setResponse(e.target.value)}
-              className="min-h-[60px] sm:min-h-[80px] mt-1 text-xs sm:text-sm"
-            />
-          </div>
+        
           <div className="flex flex-col xs:flex-row gap-2 pt-2 sm:pt-4">
             <Button variant="outline" className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={closeDialog}>Cancel</Button>
-            <Button className="flex-1 h-8 sm:h-9 text-xs sm:text-sm" onClick={handleSaveEdit}>Save Changes</Button>
           </div>
         </div>
       );
@@ -550,16 +446,15 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                     </div>
                     <div className="flex gap-1 ml-2">
                       <Button
-  size="sm"
-  variant="default"
-  onClick={() => {
-    navigate(`/admin/support?queryId=${query._id}`);
-  }}
-  className="h-7 w-7 p-0"
->
-  <MessageSquare className="h-3 w-3" />
-</Button>
-
+                      size="sm"
+                      variant="default"
+                      onClick={() => {
+                        navigate(`/admin/support?queryId=${query._id}`);
+                      }}
+                      className="h-7 w-7 p-0"
+                    >
+                    <MessageSquare className="h-3 w-3" />
+                  </Button>
 
                       <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                         <DialogTrigger asChild>
@@ -572,16 +467,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                             <Eye className="h-3 w-3" />
                           </Button>
                         </DialogTrigger>
-                        <DialogTrigger asChild>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openDialog(query, "edit")}
-                            className="h-7 w-7 sm:h-8 sm:w-8 p-0"
-                          >
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                        </DialogTrigger>
+                         
                         <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto">
                           <DialogHeader>
                             <DialogTitle className="text-base sm:text-lg">
@@ -623,7 +509,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                   <TableHead className="text-xs lg:text-sm">Category</TableHead>
                   <TableHead className="text-xs lg:text-sm">Subject</TableHead>
                   <TableHead className="text-xs lg:text-sm">Status</TableHead>
-                  <TableHead className="text-xs lg:text-sm"></TableHead>
+                 
                   <TableHead className="text-xs lg:text-sm">Date</TableHead>
                 </TableRow>
               </TableHeader>
@@ -651,15 +537,15 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                     <TableCell className="py-2 lg:py-4">
                       <div className="flex space-x-1 lg:space-x-2">
                         <Button
-  size="sm"
-  variant="default"
-  onClick={() => {
-    navigate(`/admin/support?queryId=${query._id}`);
-  }}
-  className="h-7 w-7 p-0"
->
-  <MessageSquare className="h-3 w-3" />
-</Button>
+                        size="sm"
+                        variant="default"
+                        onClick={() => {
+                          navigate(`/admin/support?queryId=${query._id}`);
+                        }}
+                        className="h-7 w-7 p-0"
+                      >
+                      <MessageSquare className="h-3 w-3" />
+                    </Button>
 
                         <Dialog open={dialogOpen && selectedQuery?._id === query._id} onOpenChange={v => !v && closeDialog()}>
                           <DialogTrigger asChild>
@@ -672,16 +558,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                               <Eye className="h-3 w-3 lg:h-4 lg:w-4" />
                             </Button>
                           </DialogTrigger>
-                          <DialogTrigger asChild>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openDialog(query, "edit")}
-                              className="h-7 w-7 lg:h-8 lg:w-8 p-0"
-                            >
-                              <Edit className="h-3 w-3 lg:h-4 lg:w-4" />
-                            </Button>
-                          </DialogTrigger>
+                          
                           <DialogContent className="max-w-md lg:max-w-2xl">
                             <DialogHeader>
                               <DialogTitle>
