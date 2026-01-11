@@ -1,40 +1,34 @@
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+// frontend/src/pages/GoogleCallback.tsx
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const GoogleCallback = () => {
   const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
-    // Use React Router's location instead of window.location for reliability
-    const params = new URLSearchParams(location.search);
-    const token = params.get('token');
-    const refreshToken = params.get('refreshToken');
-
-    console.log('Callback URL:', location.search);
-    console.log('Token found:', token);
-
-    if (token) {
+    async function finalize() {
       try {
-        localStorage.setItem('token', token);
-        if (refreshToken) {
-          localStorage.setItem('refreshToken', refreshToken);
+        const backendUrl = (import.meta as any).env?.VITE_API_URL || "http://localhost:3000";
+        const res = await fetch(`${backendUrl}/api/auth/me`, {
+          method: "GET",
+          credentials: "include", // include HttpOnly cookie
+        });
+
+        if (res.ok) {
+          // user is authenticated; frontend can fetch profile or redirect to /profile
+          navigate("/profile");
+        } else {
+          // not authenticated
+          navigate("/login");
         }
-
-        // Clean up the URL
-        window.history.replaceState({}, document.title, window.location.pathname);
-
-        // Redirect to profile
-        navigate('/profile');
       } catch (err) {
-        console.error('Error saving tokens:', err);
-        navigate('/login');
+        console.error("Error finalizing Google sign-in:", err);
+        navigate("/login");
       }
-    } else {
-      console.warn('No token found in callback URL');
-      navigate('/login');
     }
-  }, [location, navigate]);
+
+    finalize();
+  }, [navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">
