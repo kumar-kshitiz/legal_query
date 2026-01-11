@@ -20,9 +20,7 @@ export const fetchAndMarkChatHistory = async (
 
     // Fetch chat history
 
-    const chats = await ChatModel.find({
-      queryId: queryObjectId,
-    })
+    const chats = await ChatModel.find({ queryId: queryObjectId })
       .sort({ createdAt: 1 })
       .lean();
 
