@@ -23,7 +23,6 @@ import { requireAdmin } from '../middlewares/requireAdmin';
 
 dotenv.config();
 
-
 // mongoose.connect('mongodb://127.0.0.1:27017/legalize')
 //   .then(() => console.log('Database connected!'))
 //   .catch((err) => console.log('MongoDB Error: ', err));
@@ -38,7 +37,7 @@ dotenv.config();
 
 
 const app: Application = express();
-
+app.use(express.json())
 app.use(
   cors({
     origin: [process.env.USER_FRONTEND_URL],
