@@ -40,11 +40,12 @@ const app: Application = express();
 app.use(express.json())
 app.use(
   cors({
-    origin: [process.env.USER_FRONTEND_URL],
+    origin: [process.env.USER_FRONTEND_URL,process.env.ADMIN_FRONTEND_URL],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
 );
+app.use(cookieParser())
 console.log(process.env.USER_FRONTEND_URL);
 app.use(express.urlencoded({ extended: true }));
 
