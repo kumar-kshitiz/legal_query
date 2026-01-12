@@ -41,7 +41,7 @@ export const signin = async (req: Request, res: Response): Promise<void> => {
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
       secure: true,
-      sameSite: "lax", 
+      sameSite: "none", 
       maxAge: 24*7*15 * 60 * 1000,
     });
 
