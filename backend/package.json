@@ -1,5 +1,5 @@
 {
-  "name": "backend",
+  "name": "legal_query_backend",
   "version": "1.0.0",
   "description": "",
   "main": "server.ts",

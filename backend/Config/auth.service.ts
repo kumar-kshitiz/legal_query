@@ -30,7 +30,7 @@ export function cookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: isProd, // only over HTTPS in production
-    sameSite: "lax",
+    sameSite: "none",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     path: "/",
   };

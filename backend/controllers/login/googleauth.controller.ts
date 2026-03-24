@@ -17,7 +17,7 @@ export const googleAuth = (req: Request, res: Response): void => {
   res.cookie("oauth_state", state, {
     httpOnly: true,
     secure: isProd,
-    sameSite: "lax",
+    sameSite: "none",
     maxAge: 5 * 60 * 1000,
     path: "/",
   });

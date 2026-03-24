@@ -1,17 +1,18 @@
 import { Request, Response } from "express";
 
 export const logout = (req: Request, res: Response) => {
-  res.clearCookie("accessToken", {
+  const cookieOptions = {
     httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
+    secure: true,       
+    sameSite: "none" as const,
+    path: "/",           
+  };
 
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
+  res.clearCookie("accessToken", cookieOptions);
+  res.clearCookie("refreshToken", cookieOptions);
 
-  res.status(200).json({ success: true });
+  return res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
 };

@@ -37,20 +37,35 @@ dotenv.config();
 
 
 const app: Application = express();
-app.use(express.json())
-app.use(
-  cors({
-    origin: [process.env.USER_FRONTEND_URL,process.env.ADMIN_FRONTEND_URL],
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
-  })
-);
-app.use(cookieParser())
-console.log(process.env.USER_FRONTEND_URL);
+app.use(express.json());
+
+const allowedSites = [
+  process.env.USER_FRONTEND_URL_1,
+  process.env.USER_FRONTEND_URL_2,
+  process.env.USER_FRONTEND_URL_3,
+  process.env.USER_FRONTEND_URL_4,
+  process.env.USER_FRONTEND_URL,
+  process.env.ADMIN_FRONTEND_URL,
+  // process.env.NODE_ENV === 'development'
+  //   ? process.env.LOCALHOST_FRONTEND_URL
+  //   : null,
+].filter(Boolean);
+
+app.use(cors({
+  origin: allowedSites,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],     
+  credentials: true,                                     
+}));
+app.options('/*any', cors());
+
+
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+console.log("frontend url - ", process.env.USER_FRONTEND_URL);
 
 app.get("/", (req, res) => {
-  res.json({ message: "Working" });
+  res.json({ message: "working" });
 });
 
 app.use("/api/queries",authenticate,queryRoutes);
