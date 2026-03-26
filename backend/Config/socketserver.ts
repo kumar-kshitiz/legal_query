@@ -36,10 +36,11 @@ export const setupChatSocket = (httpServer: any): Server => {
           process.env.USER_FRONTEND_URL_2,
           process.env.USER_FRONTEND_URL_3,
           process.env.USER_FRONTEND_URL_4,
+          process.env.USER_FRONTEND_URL,
           process.env.ADMIN_FRONTEND_URL,
-          process.env.NODE_ENV === 'development'
-            ? process.env.LOCALHOST_FRONTEND_URL
-            : null,
+          // process.env.NODE_ENV === 'development'
+          //   ? process.env.LOCALHOST_FRONTEND_URL
+          //   : null,
         ].filter(Boolean);
 
         if (allowedOrigins.includes(origin)) {
