@@ -14,10 +14,9 @@ export interface Assistance {
 export const fetchAssistances = async (): Promise<Assistance[]> => {
   try {
     
-    const response = await api.get('/assistance');
-    
-    
-    return response.data;
+  const response = await api.get<Assistance[]>('/assistance');
+
+  return response.data;
   } catch (error) {
     
     console.error("Failed to fetch assistance services:", error);

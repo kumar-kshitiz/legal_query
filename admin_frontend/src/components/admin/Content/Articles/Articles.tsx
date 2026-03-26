@@ -57,7 +57,7 @@ const emptyArticle: Article = {
   content: "",
 };
 
-import { API_URL } from "@/config/api";
+import api from "@/config/api";
 
 export default function Articles(){
     const [articles, setArticles] = useState<Article[]>([]);
@@ -69,43 +69,54 @@ export default function Articles(){
     }>({ open: false });
     const [loadingArticles, setLoadingArticles] = useState(false);
 
-     // === Fetch Articles ===
     useEffect(() => {
-        setLoadingArticles(true);
-        const params = [];
-        if (contentFilter && contentFilter !== "all")
-            params.push(`status=${contentFilter}`);
-        if (searchTerm) params.push(`search=${encodeURIComponent(searchTerm)}`);
-            fetch(`${API_URL}/articles${params.length ? "?" + params.join("&") : ""}`)
-            .then((res) => res.json())
-            .then(setArticles)
-            .finally(() => setLoadingArticles(false));
-    }, [searchTerm, contentFilter]);
+  const loadArticles = async () => {
+    setLoadingArticles(true);
+    try {
+      const params: Record<string, string> = {};
 
-    // === Article CRUD ===
-    const handleSaveArticle = (article: Article) => {
-    const method = article._id ? "PUT" : "POST";
-    const url = article._id
-      ? `${API_URL}/articles/${article._id}`
-      : `${API_URL}/articles`;
-    fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(article),
-    }).then(() => {
-      setArticleDialog({ open: false });
-      setLoadingArticles(true);
-      fetch(`${API_URL}/articles`)
-        .then((res) => res.json())
-        .then(setArticles)
-        .finally(() => setLoadingArticles(false));
-    });
-    };
-    const handleDeleteArticle = (id: string) => {
-    fetch(`${API_URL}/articles/${id}`, { method: "DELETE" }).then(() =>
-      setArticles(articles.filter((a) => a._id !== id))
-    );
+      if (contentFilter && contentFilter !== "all") {
+        params.status = contentFilter;
+      }
+
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      const res = await api.get("/articles", { params });
+      setArticles(res.data);
+    } finally {
+      setLoadingArticles(false);
+    }
   };
+
+  loadArticles();
+}, [searchTerm, contentFilter]);
+
+// === Article CRUD ===
+const handleSaveArticle = async (article: Article) => {
+  try {
+    if (article._id) {
+      await api.put(`/articles/${article._id}`, article);
+    } else {
+      await api.post("/articles", article);
+    }
+
+    setArticleDialog({ open: false });
+    setLoadingArticles(true);
+
+    const res = await api.get("/articles");
+    setArticles(res.data);
+  } finally {
+    setLoadingArticles(false);
+  }
+};
+
+const handleDeleteArticle = async (id: string) => {
+  await api.delete(`/articles/${id}`);
+  setArticles(articles.filter((a) => a._id !== id));
+};
+
 
 
   return(

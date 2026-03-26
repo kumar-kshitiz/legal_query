@@ -13,9 +13,9 @@ export interface Aboutus {
 export const fetchAboutus = async (): Promise<Aboutus[]> => {
   try {
     
-    const response = await api.get('/abouts');
-    
-    return response.data;
+  const response = await api.get<Aboutus[]>('/abouts');
+
+  return response.data;
   } catch (error) {
     
     console.error("Failed to fetch aboutus section:", error);

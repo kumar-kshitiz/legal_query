@@ -7,6 +7,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
+import SupportQueries from "./components/admin/SupportQueries";
 
 const queryClient = new QueryClient();
 
@@ -17,6 +18,13 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          {/* <Route
+            path="/*"
+            element={
+                < SupportQueries/>
+            }
+          /> */}
+
           <Route
             path="/admin/*"
             element={

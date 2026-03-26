@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from "recharts";
 import { TrendingUp, Users, MessageSquare, Download } from "lucide-react";
 import { AnalyticsData } from "../../lib/types"; // Import types from the new file
+import api from "@/config/api";
 
 const AnalyticsDashboard = () => {
   const [data, setData] = useState<AnalyticsData | null>(null);
@@ -13,27 +14,23 @@ const AnalyticsDashboard = () => {
   const [timeRange, setTimeRange] = useState("last30days");
 
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        // Hitting your live API endpoint with the selected time range as a query parameter
-        const response = await axios.get(
-          `http://localhost:3000/api/analytics?range=${timeRange}`,
-          {
-            params: { range: timeRange },
-            withCredentials: true,
-          }
-        );
-        setData(response.data);
-      } catch (error) {
-        console.error("Failed to fetch analytics:", error);
-        setData(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, [timeRange]); // Re-fetches when timeRange changes
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const response = await api.get("/analytics", {
+        params: { range: timeRange },
+      });
+      setData(response.data);
+    } catch (error) {
+      console.error("Failed to fetch analytics:", error);
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+  loadData();
+}, [timeRange]);
+
 
   // Handler to export chart data to CSV (no changes needed)
   const handleExport = () => {

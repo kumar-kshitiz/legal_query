@@ -40,6 +40,7 @@ import FAQs from "@/components/admin/Content/FAQs/Faq";
 import AboutSection from "@/components/admin/Content/AboutWebsite/AboutWebsite";
 import ContactUs from "@/components/admin/Content/ContactUs/ContactUs";
 import SocialLinks from "@/components/admin/Content/SocialLinks/SocialLinks";
+import api from "@/config/api";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -95,37 +96,34 @@ const AdminDashboard = () => {
   });
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
+  const fetchData = async () => {
+    try {
+      setLoading(true);
 
-        const [analyticsRes, queriesRes] = await Promise.all([
-          axios.get("http://localhost:3000/api/analytics", {
-            withCredentials: true,
-          }),
-          axios.get("http://localhost:3000/api/queries", {
-            withCredentials: true,
-          }),
-        ]);
+      const [analyticsRes, queriesRes] = await Promise.all([
+        api.get("/analytics"),
+        api.get("/queries"),
+      ]);
 
-        setStatsData({
-          totalQueries: analyticsRes.data.totalQueries,
-          activeUsers: analyticsRes.data.activeUsers,
-          casesResolved: analyticsRes.data.casesResolved,
-          resolutionRate: analyticsRes.data.resolutionRate,
-        });
+      setStatsData({
+        totalQueries: analyticsRes.data.totalQueries,
+        activeUsers: analyticsRes.data.activeUsers,
+        casesResolved: analyticsRes.data.casesResolved,
+        resolutionRate: analyticsRes.data.resolutionRate,
+      });
 
-        setRecentQueries(queriesRes.data.slice(0, 5));
-        setError(null);
-      } catch {
-        setError("Failed to load dashboard data");
-      } finally {
-        setLoading(false);
-      }
-    };
+      setRecentQueries(queriesRes.data.slice(0, 5));
+      setError(null);
+    } catch {
+      setError("Failed to load dashboard data");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchData();
-  }, []);
+  fetchData();
+}, []);
+
 
   const stats = [
     { title: "Total Queries", value: statsData.totalQueries, icon: MessageSquare, color: "text-blue-600" },

@@ -16,10 +16,12 @@ import ProfilePage from './pages/ProfilePage';
 import UserQuery from './pages/UserQuery';
 import GoogleCallback from './pages/GoogleCallback';
 import ProtectedRoute from './routes/ProtectedRoute'; // ✅ ADD
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './hooks/useAuth';
 
 function App() {
   const [accepted, setAccepted] = useState(false);
+  const { isAuthenticated, loading } = useAuth();
 
   useEffect(() => {
     const isAccepted = localStorage.getItem('disclaimerAccepted');
@@ -46,8 +48,21 @@ function App() {
         <Route path="/initiatives" element={<Govinitiatives />} />
         <Route path="/miscellaneous" element={<Miscellaneous />} /> */}
         <Route path="/disclaimer" element={<Disclaimer isModal={false} />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        {/* <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} /> */}
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />
+          }
+        />
+
+        <Route
+          path="/signup"
+          element={
+            isAuthenticated ? <Navigate to="/" replace /> : <SignupPage />
+          }
+        />
         <Route path="/auth/google/success/*" element={<GoogleCallback />} />
 
         {/* 🔐 Protected routes */}
@@ -77,71 +92,71 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route 
-          path="/startup" 
+        <Route
+          path="/startup"
           element={
             <ProtectedRoute>
               <StartupCompliance />
             </ProtectedRoute>
-        } 
+          }
         />
 
         <Route
-  path="/ask-query"
-  element={
-    <ProtectedRoute>
-      <LegalQueryPage />
-    </ProtectedRoute>
-  }
-/>
+          path="/ask-query"
+          element={
+            <ProtectedRoute>
+              <LegalQueryPage />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/about"
-  element={
-    <ProtectedRoute>
-      <Aboutus />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/about"
+          element={
+            <ProtectedRoute>
+              <Aboutus />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/civil"
-  element={
-    <ProtectedRoute>
-      <Civil_issues />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/civil"
+          element={
+            <ProtectedRoute>
+              <Civil_issues />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/dispute"
-  element={
-    <ProtectedRoute>
-      <Disputeresolution />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/dispute"
+          element={
+            <ProtectedRoute>
+              <Disputeresolution />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/initiatives"
-  element={
-    <ProtectedRoute>
-      <Govinitiatives />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/initiatives"
+          element={
+            <ProtectedRoute>
+              <Govinitiatives />
+            </ProtectedRoute>
+          }
+        />
 
-<Route
-  path="/miscellaneous"
-  element={
-    <ProtectedRoute>
-      <Miscellaneous />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/miscellaneous"
+          element={
+            <ProtectedRoute>
+              <Miscellaneous />
+            </ProtectedRoute>
+          }
+        />
 
       </Routes>
-      
+
 
       {!accepted && <Disclaimer isModal={true} onAccept={handleAccept} />}
     </Router>

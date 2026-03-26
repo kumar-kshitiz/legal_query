@@ -12,10 +12,9 @@ export interface SocialLink {
 export const fetchSocialLinks = async (): Promise<SocialLink[]> => {
   try {
     
-    const response = await api.get('/links');
-    
-    
-    return response.data;
+  const response = await api.get<SocialLink[]>('/links');
+
+  return response.data;
   } catch (error) {
     
     console.error("Failed to fetch social links:", error);

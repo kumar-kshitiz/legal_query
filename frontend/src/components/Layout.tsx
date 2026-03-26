@@ -34,12 +34,15 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
   }, [user]);
 
   const handleLogout = async () => {
-    try {
-      await logout();
-    } finally {
-      navigate("/login");
-    }
-  };
+  try {
+    await logout();  
+  } catch (error) {
+    console.error("Logout failed:", error);
+  } finally {
+    // hard reset auth state
+    window.location.replace("/login");
+  }
+};
 
   
   //  Handle Responses click

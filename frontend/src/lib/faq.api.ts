@@ -36,9 +36,9 @@ export const fetchFAQs = async (filters?: FAQFilters): Promise<FAQ[]> => {
     const queryString = params.toString();
     const url = queryString ? `/faqs?${queryString}` : '/faqs';
     
-    const response = await api.get(url);
-    
-    return response.data;
+  const response = await api.get<FAQ[]>(url);
+
+  return response.data;
   } catch (error) {
     console.error("Failed to fetch FAQs:", error);
     throw new Error("Failed to fetch FAQs. Please try again later.");
@@ -47,8 +47,8 @@ export const fetchFAQs = async (filters?: FAQFilters): Promise<FAQ[]> => {
 
 export const fetchFAQById = async (id: string): Promise<FAQ> => {
   try {
-    const response = await api.get(`/faqs/${id}`);
-    return response.data;
+  const response = await api.get<FAQ>(`/faqs/${id}`);
+  return response.data;
   } catch (error) {
     console.error(`Failed to fetch FAQ with ID ${id}:`, error);
     throw new Error("Failed to fetch FAQ details. Please try again later.");

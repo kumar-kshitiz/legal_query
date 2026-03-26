@@ -12,21 +12,25 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   const handleSignin = async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      const data = await signIn(email, password);
-      // console.log("hhhhhh",data);
-      if (data.user?.role === "Admin"){
-        window.location.href = "http://localhost:8080/admin";
-        return;
-      } else navigate("/profile");
-    } catch (err: any) {
-      setError(err?.message || "Sign in failed");
-    } finally {
-      setLoading(false);
+  setError(null);
+  setLoading(true);
+  try {
+    const data = await signIn(email, password);
+
+    if (data.user?.role === "Admin") {
+      window.location.href =
+        import.meta.env.VITE_ADMIN_FRONTEND_URL;
+      return;
     }
-  };
+
+    navigate("/profile");
+  } catch (err: any) {
+    setError(err?.message || "Sign in failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleGoogleSignin = () => {
     // Redirect to backend Google OAuth endpoint (use Vite env variable)

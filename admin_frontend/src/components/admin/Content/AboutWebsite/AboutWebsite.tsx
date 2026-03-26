@@ -12,8 +12,7 @@ import {
 } from "@/components/ui/index";
 
 import { Plus, Edit, Trash2 } from "lucide-react";
-import axios from "axios";
-import { API_URL } from "@/config/api";
+import api from "@/config/api";
 
 type About = {
   _id?: string;
@@ -35,7 +34,7 @@ export default function AboutSection() {
   useEffect(() => {
     const fetchAbout = async () => {
       try {
-        const res = await axios.get(`${API_URL}/abouts`);
+        const res = await api.get("/abouts");
 
         // Backend returns array → pick the first entry
         const data = Array.isArray(res.data) ? res.data[0] : res.data;
@@ -58,41 +57,38 @@ export default function AboutSection() {
 
   // Save or Update
   const saveAboutSection = async () => {
-  try {
-    if (about?._id) {
-      await axios.put(
-        `${API_URL}/abouts/${about._id}`,
-        { shortDescription, description1, description2 },
-        { withCredentials: true }
-      );
-    } else {
-      await axios.post(
-        `${API_URL}/abouts`,
-        { shortDescription, description1, description2 },
-        { withCredentials: true }
-      );
+    try {
+      if (about?._id) {
+        await api.put(`/abouts/${about._id}`, {
+          shortDescription,
+          description1,
+          description2,
+        });
+      } else {
+        await api.post("/abouts", {
+          shortDescription,
+          description1,
+          description2,
+        });
+      }
+
+      // Re-fetch
+      const refetch = await api.get("/abouts");
+
+      const updated = Array.isArray(refetch.data)
+        ? refetch.data[0]
+        : refetch.data;
+
+      setAbout(updated);
+      setIsEditing(false);
+    } catch (err: any) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        alert("Unauthorized. Please login as admin again.");
+      } else {
+        console.error("Failed to save About section:", err);
+      }
     }
-
-    // Re-fetch (WITH credentials)
-    const refetch = await axios.get(`${API_URL}/abouts`, {
-      withCredentials: true,
-    });
-
-    const updated = Array.isArray(refetch.data)
-      ? refetch.data[0]
-      : refetch.data;
-
-    setAbout(updated);
-    setIsEditing(false);
-  } catch (err: any) {
-    if (err.response?.status === 401 || err.response?.status === 403) {
-      alert("Unauthorized. Please login as admin again.");
-    } else {
-      console.error("Failed to save About section:", err);
-    }
-  }
-};
-
+  };
 
   // Delete section
   const deleteAboutSection = async () => {
@@ -102,10 +98,7 @@ export default function AboutSection() {
     }
 
     try {
-      await axios.delete(
-        `${API_URL}/abouts/${about._id}`,
-        { withCredentials: true }
-      );
+      await api.delete(`/abouts/${about._id}`);
       setAbout(null);
     } catch (err) {
       console.error("Failed to delete About section:", err);
@@ -118,6 +111,7 @@ export default function AboutSection() {
         <CardTitle>About Section</CardTitle>
         <CardDescription>Manage About page content</CardDescription>
       </CardHeader>
+
       <CardContent>
         <div className="space-y-4">
           {!about ? (
@@ -187,7 +181,10 @@ export default function AboutSection() {
 
                   <div className="flex space-x-2">
                     <Button onClick={saveAboutSection}>Save Changes</Button>
-                    <Button variant="outline" onClick={() => setIsEditing(false)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsEditing(false)}
+                    >
                       Cancel
                     </Button>
                   </div>
@@ -196,17 +193,25 @@ export default function AboutSection() {
                 // View Mode
                 <div className="space-y-4">
                   <div>
-                    <Label className="text-muted-foreground">Short Description</Label>
-                    <p className="font-medium mt-1">{about.shortDescription}</p>
+                    <Label className="text-muted-foreground">
+                      Short Description
+                    </Label>
+                    <p className="font-medium mt-1">
+                      {about.shortDescription}
+                    </p>
                   </div>
 
                   <div>
-                    <Label className="text-muted-foreground">Description 1</Label>
+                    <Label className="text-muted-foreground">
+                      Description 1
+                    </Label>
                     <p className="mt-1">{about.description1}</p>
                   </div>
 
                   <div>
-                    <Label className="text-muted-foreground">Description 2</Label>
+                    <Label className="text-muted-foreground">
+                      Description 2
+                    </Label>
                     <p className="mt-1">{about.description2}</p>
                   </div>
 

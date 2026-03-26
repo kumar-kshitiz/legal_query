@@ -35,7 +35,6 @@ Thumbs.db
 *.tmp
 
 # Dependencies lock files (optional, if you want fresh installs)
-package-lock.json
 pnpm-lock.yaml
 yarn.lock
 
