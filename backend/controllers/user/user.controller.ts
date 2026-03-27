@@ -34,8 +34,10 @@ interface AuthRequest extends Request {
 
 export const getCurrentUser = async (req: AuthRequest, res: Response) => {
   try {
+    console.log("started");
     const decoded = req.user;
-    // console.log("decoded token:", decoded);
+    // console.log);
+    console.log("decoded token:", decoded);
     const userId = decoded?.userId || decoded?.id || decoded?._id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
