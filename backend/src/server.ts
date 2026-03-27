@@ -47,6 +47,8 @@ const allowedSites = [
   //   : null,
 ].filter(Boolean);
 
+console.log("cors allowed sites - ", allowedSites);
+
 app.use(cors({
   origin: allowedSites,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
