@@ -34,16 +34,20 @@ interface AuthRequest extends Request {
 
 export const getCurrentUser = async (req: AuthRequest, res: Response) => {
   try {
-    console.log("started");
+    console.log("admincheck 3 - started getting user");
     const decoded = req.user;
     // console.log);
-    console.log("decoded token:", decoded);
+    console.log("admincheck 4 decoded token:", decoded);
     const userId = decoded?.userId || decoded?.id || decoded?._id;
     if (!userId) {
+      console.log("admincheck 5 - userid not found");
       return res.status(401).json({ error: "Unauthorized" });
     }
     const user = await User.findById(userId).select("-password");
+    console.log("admincheck 5.2 - fetched user");
+
     if (!user) return res.status(404).json({ error: "User not found" });
+    console.log("admincheck 6 - done");
 
     res.json(user);
   } catch (err) {

@@ -9,6 +9,7 @@ export const authenticate = (
   next: NextFunction
 ) => {
   try {
+    console.log("admincheck 1 - authenticating");
       const token = req.cookies?.accessToken;
 
     if (!token) {
@@ -21,6 +22,8 @@ export const authenticate = (
     ) as JwtUserPayload;
 
     req.user = decoded;
+    console.log("admincheck 2 - authenticated");
+
     next();
   } catch {
     return res.status(403).json({ message: "Invalid or expired token" });
