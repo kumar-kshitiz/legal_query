@@ -52,7 +52,7 @@ const allowedSites = [
 ].filter(Boolean);
 
 app.use(cors({
-  origin: allowedSites,
+  origin: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],     
   credentials: true,                                     
