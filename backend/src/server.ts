@@ -57,12 +57,13 @@ app.use(cors({
     if (allowedSites.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      console.log("not allowed by cors");
+      callback(null, false);
     }
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],     
-  credentials: true,                                     
+  credentials: true                                     
 }));
 app.options('/*any', cors());
 
