@@ -48,16 +48,28 @@ const allowedSites = [
 ].filter(Boolean);
 
 console.log("cors allowed sites - ", allowedSites);
-const normalize = (url:any) => url?.replace(/\/$/, "");
 
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
 
-    const normalizedOrigin = normalize(origin);
-    const normalizedAllowed = allowedSites.map(normalize);
+    console.log("incoming origin - ", origin)
 
-    if (normalizedAllowed.includes(normalizedOrigin)) {
+    const isAllowed = allowedSites.some(site => {
+      try {
+        const requestHost = new URL(origin).hostname;
+        const allowedHost = new URL(site).hostname;
+
+        return (
+          requestHost === allowedHost ||
+          requestHost.endsWith(`.${allowedHost}`)
+        );
+      } catch {
+        return false;
+      }
+    });
+
+    if (isAllowed) {
       return callback(null, true);
     }
 
