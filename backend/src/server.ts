@@ -48,18 +48,21 @@ const allowedSites = [
 ].filter(Boolean);
 
 console.log("cors allowed sites - ", allowedSites);
+const normalize = (url:any) => url?.replace(/\/$/, "");
 
 app.use(cors({
   origin: function (origin, callback) {
-    // allow requests with no origin (like Postman, curl)
     if (!origin) return callback(null, true);
 
-    if (allowedSites.includes(origin)) {
-      callback(null, true);
-    } else {
-      console.log("not allowed by cors");
-      callback(null, false);
+    const normalizedOrigin = normalize(origin);
+    const normalizedAllowed = allowedSites.map(normalize);
+
+    if (normalizedAllowed.includes(normalizedOrigin)) {
+      return callback(null, true);
     }
+
+    console.log("Blocked by CORS:", origin);
+    return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],     
