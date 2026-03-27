@@ -40,10 +40,6 @@ const app: Application = express();
 app.use(express.json());
 
 const allowedSites = [
-  process.env.USER_FRONTEND_URL_1,
-  process.env.USER_FRONTEND_URL_2,
-  process.env.USER_FRONTEND_URL_3,
-  process.env.USER_FRONTEND_URL_4,
   process.env.USER_FRONTEND_URL,
   process.env.ADMIN_FRONTEND_URL,
   // process.env.NODE_ENV === 'development'
@@ -52,7 +48,7 @@ const allowedSites = [
 ].filter(Boolean);
 
 app.use(cors({
-  origin: true,
+  origin: allowedSites,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Access-Control-Allow-Origin'],     
   credentials: true,                                     
