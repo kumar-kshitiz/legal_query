@@ -14,6 +14,8 @@ import homeContentRoutes from "../routes/home.route";
 import assistanceControllerRoutes from "../routes/assistance.route";
 import contactUsRoutes from "../routes/contact.route";
 import socialLinksRoutes from "../routes/links.route";
+import searchIndex  from '../routes/searchindex.route';
+
 import mongodb from "../Database/Db";
 import { setupChatSocket } from "../Config/socketserver"
 import dotenv from "dotenv";
@@ -106,6 +108,7 @@ app.use("/api/home",homeContentRoutes);
 app.use("/api/assistance",assistanceControllerRoutes);
 app.use("/api/contactus", contactUsRoutes);
 app.use("/api/links",socialLinksRoutes);
+app.use("/api/search",searchIndex);
 
 const httpServer = http.createServer(app);
 const server = setupChatSocket(httpServer);

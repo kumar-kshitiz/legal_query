@@ -25,5 +25,10 @@ const FAQSchema: Schema<IFAQ> = new Schema<IFAQ>(
   { timestamps: true }
 );
 
+FAQSchema.index({
+  question: "text",
+  answer: "text",
+});
+
 
 export default mongoose.model<IFAQ>("FAQ", FAQSchema);

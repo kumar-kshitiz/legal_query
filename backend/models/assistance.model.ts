@@ -26,4 +26,10 @@ const AssistanceSchema: Schema<IAssistance> = new Schema<IAssistance>({
   { timestamps: true } 
 );
 
+AssistanceSchema.index({
+  shortDescription: "text",
+  description1: "text",
+  description2: "text",
+});
+
 export default mongoose.model<IAssistance>("Assistance", AssistanceSchema);
