@@ -6,7 +6,6 @@ import { Button } from "../components/ui/Button";
 import { fetchMe, updateProfile } from "../lib/profile.api";
 import { FaUser, FaEnvelope, FaPhone, FaEdit, FaSave, FaTimes } from "react-icons/fa";
 
-
 const ProfilePage = () => {
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState("");

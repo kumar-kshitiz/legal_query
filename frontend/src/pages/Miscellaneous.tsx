@@ -35,7 +35,7 @@ export default function StartupCompliancePage() {
         
         // Fetch FAQs with category filter for "Miscellaneous"
         const data = await fetchFAQs({
-          category: "Miscellaneous",
+          category: "Miscellaneous Concerns",
           status: "published"
         });
         
