@@ -76,12 +76,12 @@ export default function DisputeResolutionPage() {
   // Render loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-legal text-white">
+      <div className="min-h-screen bg-legal text-white font-['Kumbh_Sans']">
         <Navbar />
         <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-            <p className="text-white">Loading FAQs...</p>
+            <p className="text-white font-['Kumbh_Sans']">Loading FAQs...</p>
           </div>
         </div>
         <Footer />
@@ -92,14 +92,15 @@ export default function DisputeResolutionPage() {
   // Render error state
   if (error) {
     return (
-      <div className="min-h-screen bg-legal text-white">
+      <div className="min-h-screen bg-legal text-white font-['Kumbh_Sans']">
         <Navbar />
         <div className="pt-[60px] flex justify-center items-center min-h-[50vh]">
           <div className="text-center">
-            <p className="text-red-400 mb-4">Error loading FAQs: {error}</p>
+            <p className="text-red-400 mb-4 font-['Kumbh_Sans']">Error loading FAQs: {error}</p>
             <Button
               variant="Explore"
               onClick={handleRetry}
+              className="font-['Kumbh_Sans']"
             >
               Try Again
             </Button>
@@ -111,27 +112,27 @@ export default function DisputeResolutionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-legal text-white">
+    <div className="min-h-screen bg-legal text-white font-['Kumbh_Sans']">
       <Navbar />
       <div className="pt-[60px]" />
 
       {/* Hero Section */}
       <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-10">
         <div className="text-center lg:text-left">
-          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Segoe UI'] whitespace-normal lg:whitespace-nowrap">
+          <h1 className="text-[#242F46] text-3xl sm:text-5xl lg:text-[70px] font-bold mb-6 leading-tight font-['Kumbh_Sans'] whitespace-normal lg:whitespace-nowrap">
             Facing a Legal <br className="hidden lg:block" /> Conflict?
           </h1>
 
-          <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-10 font-['Kumbh-Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
+          <p className="text-[#5A6F81] text-sm sm:text-base md:text-lg lg:text-[22px] mb-10 font-['Kumbh_Sans'] leading-relaxed whitespace-normal lg:whitespace-nowrap">
             Get clarity on your legal conflicts. From property disputes to 
             <br className="hidden lg:block" /> workplace issues — we'll guide you toward the right resolution path.
           </p>
           
-          <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Segoe_UI'] mb-10">
-            <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base" onClick={scrollToDispute}>
+          <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 font-['Kumbh_Sans'] mb-10">
+            <Button variant="Sec_LearnMore" className="px-12 py-2 text-sm sm:text-base font-['Kumbh_Sans']" onClick={scrollToDispute}>
               Learn More
             </Button>
-            <Button variant="Explore" className="px-6 py-2 text-sm sm:text-base" onClick={handleExploreServices}>
+            <Button variant="Explore" className="px-6 py-2 text-sm sm:text-base font-['Kumbh_Sans']" onClick={handleExploreServices}>
               Explore Services
             </Button>
           </div>
@@ -147,33 +148,33 @@ export default function DisputeResolutionPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Poppins']">
+      <section className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 py-10 font-['Kumbh_Sans']">
         <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-6 md:p-10">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-white font-['Kumbh_Sans']">
             Frequently Asked Questions
           </h2>
           
           {faqs.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-[#F2F2F2]">No FAQs available at the moment. Please check back later.</p>
+              <p className="text-[#F2F2F2] font-['Kumbh_Sans']">No FAQs available at the moment. Please check back later.</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#D3D3D3]">
+            <div className="divide-y divide-[#D3D3D3] font-['Kumbh_Sans']">
               {faqs.map((faq, idx) => (
                 <div key={faq._id} className="py-4">
                   <button
                     onClick={() => setOpenFAQ(openFAQ === idx ? null : idx)}
-                    className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg hover:bg-[#ffffff10] transition-colors rounded-lg p-2"
+                    className="w-full flex justify-between items-center text-left font-semibold text-white text-sm sm:text-base md:text-lg hover:bg-[#ffffff10] transition-colors rounded-lg p-2 font-['Kumbh_Sans']"
                   >
-                    <span>{idx + 1}. {faq.question}</span>
-                    <span className="ml-4 flex-shrink-0">{openFAQ === idx ? "▲" : "▼"}</span>
+                    <span className="font-['Kumbh_Sans']">{idx + 1}. {faq.question}</span>
+                    <span className="ml-4 flex-shrink-0 font-['Kumbh_Sans']">{openFAQ === idx ? "▲" : "▼"}</span>
                   </button>
                   <div 
                     className={`overflow-hidden transition-all duration-300 ease-in-out ${
                       openFAQ === idx ? "max-h-96 mt-2" : "max-h-0"
                     }`}
                   >
-                    <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed p-2">
+                    <p className="text-[#F2F2F2] text-sm sm:text-base leading-relaxed p-2 font-['Kumbh_Sans']">
                       {faq.answer}
                     </p>
                   </div>
@@ -185,14 +186,14 @@ export default function DisputeResolutionPage() {
       </section>
 
       {/* Legal Info Section */}
-      <section id="About_Dispute" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Poppins']">
-        <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4">
+      <section id="About_Dispute" className="px-4 sm:px-6 md:px-12 lg:px-24 xl:px-32 pb-16 font-['Kumbh_Sans']">
+        <div className="max-w-5xl mx-auto bg-[#0000007A] backdrop-blur-[29.7px] p-6 rounded-xl text-white leading-relaxed space-y-4 font-['Kumbh_Sans']">
           {description1.map((desc, index) => (
-              <p key={index}>{desc}</p>
+              <p key={index} className="font-['Kumbh_Sans']">{desc}</p>
           ))}
 
           {description2.map((desc2, index2) => (
-              <p key={index2}>{desc2}</p>
+              <p key={index2} className="font-['Kumbh_Sans']">{desc2}</p>
           ))}
         </div>
       </section>

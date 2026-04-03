@@ -30,18 +30,18 @@ export default function AboutPage() {
       }, []);
 
   return (
-    <div className="min-h-screen text-white font-['Segoe_UI']">
+    <div className="min-h-screen text-white font-['Kumbh_Sans']">
       <div className="bg-gradient-to-b from-[#35425D] to-[#FFFFFF]">
       <Navbar />
       <div className="w-[90%] max-w-7xl mx-auto">
-      <section className="max-w-7xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-3xl sm:text-6xl font-bold mb-12">ABOUT THIS WEBSITE</h1>
+      <section className="max-w-7xl mx-auto px-4 py-16 text-center font-['Kumbh_Sans']">
+        <h1 className="text-3xl sm:text-6xl font-bold mb-12 font-['Kumbh_Sans']">ABOUT THIS WEBSITE</h1>
 
         {/* Description Section */}
-        <div className="mb-16 bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-8">
-          <div className="max-w-6xl mx-auto text-left space-y-5 font-['Poppins']">
-            <p>{aboutus[0]?.description1}</p>
-            <p>{aboutus[0]?.description2}</p>
+        <div className="mb-16 bg-[#0000007A] backdrop-blur-[29.7px] rounded-xl p-8 font-['Kumbh_Sans']">
+          <div className="max-w-6xl mx-auto text-left space-y-5 font-['Kumbh_Sans']">
+            <p className="font-['Kumbh_Sans']">{aboutus[0]?.description1}</p>
+            <p className="font-['Kumbh_Sans']">{aboutus[0]?.description2}</p>
           </div>
         </div>
       </section>

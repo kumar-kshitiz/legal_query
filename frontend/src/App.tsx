@@ -93,7 +93,7 @@ function App() {
           }
         />
         <Route
-          path="/startup"
+          path="/startup-compliance"
           element={
             <ProtectedRoute>
               <StartupCompliance />
@@ -120,7 +120,7 @@ function App() {
         />
 
         <Route
-          path="/civil"
+          path="/civil-and-personal-issues"
           element={
             <ProtectedRoute>
               <Civil_issues />
@@ -129,7 +129,7 @@ function App() {
         />
 
         <Route
-          path="/dispute"
+          path="/dispute-resolution"
           element={
             <ProtectedRoute>
               <Disputeresolution />
@@ -138,7 +138,7 @@ function App() {
         />
 
         <Route
-          path="/initiatives"
+          path="/legal-initiatives"
           element={
             <ProtectedRoute>
               <Govinitiatives />
@@ -147,7 +147,7 @@ function App() {
         />
 
         <Route
-          path="/miscellaneous"
+          path="/miscellaneous-concerns"
           element={
             <ProtectedRoute>
               <Miscellaneous />

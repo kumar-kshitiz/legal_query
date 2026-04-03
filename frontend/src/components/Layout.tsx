@@ -1,15 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   FaUser,
   FaHome,
-  FaTachometerAlt,
   FaClipboardList,
   FaInfoCircle,
   FaBars,
   FaTimes,
   FaSignOutAlt,
 } from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { logout } from "../lib/auth.api";
 import { useAuth } from "../hooks/useAuth";
 import hashSeed from "../config/avatar";
@@ -18,14 +17,26 @@ import type { QueryItem } from "../lib/query.api";
 
 interface LayoutProps {
   children: React.ReactNode;
-  activeTab: string;
+  activeTab?: string;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
+const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const navigate = useNavigate();
-  const { user, loading } = useAuth();
   const [avatarSeed, setAvatarSeed] = useState<string>("");
+  
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, loading } = useAuth();
+
+  // Determine active tab based on current URL path
+  const getActiveTab = useCallback(() => {
+    const path = location.pathname;
+    if (path === "/") return "Home Page";
+    if (path.startsWith("/UserQuery")) return "Responses";
+    if (path.startsWith("/Profile")) return "Profile";
+    if (path.startsWith("/about")) return "About";
+    return "";
+  }, [location.pathname]);
 
   useEffect(() => {
     if (user?.email) {
@@ -34,28 +45,19 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
   }, [user]);
 
   const handleLogout = async () => {
-  try {
-    await logout();  
-  } catch (error) {
-    console.error("Logout failed:", error);
-  } finally {
-    // hard reset auth state
-    window.location.replace("/login");
-  }
-};
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      window.location.replace("/login"); // Fallback
+    }
+  };
 
-  
-  //  Handle Responses click
-  // Navigate to non-closed query if exists
-  
-  const handleResponsesClick = async () => {
+  const handleResponsesNavigation = async () => {
     try {
       const queries: QueryItem[] = await fetchMyQueries();
-
-      const activeQuery = queries.find(
-        (q) => q.status !== "closed"
-      );
-
+      const activeQuery = queries.find((q) => q.status !== "closed");
       if (activeQuery) {
         navigate(`/UserQuery?queryId=${activeQuery._id}`);
       } else {
@@ -63,29 +65,36 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
       }
     } catch {
       navigate("/UserQuery");
+    } finally {
+      setMenuOpen(false);
     }
   };
 
   const menuItems = [
     { name: "Home Page", icon: <FaHome />, path: "/" },
-    { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery" },
-    // { name: "Dashboard", icon: <FaTachometerAlt />, path: "/UserDashboard" },
+    { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery", isDynamic: true },
     { name: "Profile", icon: <FaUser />, path: "/Profile" },
     { name: "About", icon: <FaInfoCircle />, path: "/about" },
   ];
 
+  const activeTab = getActiveTab();
+
   return (
-    <div className="min-h-screen font-[Manrope] flex flex-col bg-[#F9FCFF] text-[#0D171C] relative overflow-x-hidden">
+    <div className="min-h-screen font-['Kumbh_Sans'] flex flex-col bg-[#F4F7FA] text-[#242F46] relative overflow-x-hidden">
+      
+      {/* BRAND TOP GLOW */}
+      <div className="absolute top-0 left-0 w-full h-[400px] bg-gradient-to-b from-[#4FC1FF]/20 to-transparent pointer-events-none z-0" />
+
       {/* Header */}
-      <header className="w-full flex justify-between items-center px-4 sm:px-6 py-4 border-b border-gray-200">
+      <header className="w-full flex justify-between items-center px-6 sm:px-12 py-5 bg-white/70 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 shadow-sm">
         <Link
           to="/"
-          className="text-2xl font-bold text-[#0D171C] hover:text-[#4FC1FF] transition"
+          className="text-2xl font-bold text-[#242F46] hover:text-[#4FC1FF] transition-all tracking-tight"
         >
-          LegalSolution
+          Legal<span className="text-[#4FC1FF]">Solution</span>
         </Link>
         <button
-          className="md:hidden text-2xl text-[#0D171C]"
+          className="md:hidden text-2xl text-[#242F46] p-2 hover:bg-gray-100 rounded-lg transition-colors"
           onClick={() => setMenuOpen(true)}
         >
           <FaBars />
@@ -93,132 +102,130 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab }) => {
       </header>
 
       {/* Main Section */}
-      <div className="flex flex-grow flex-col md:flex-row mt-6 mb-12 px-4 sm:px-6 lg:px-12 gap-6">
-        {/* Sidebar */}
-        <aside className="w-full md:w-64 bg-[#F7FAFC] border border-gray-200 md:border-r rounded-lg md:rounded-none hidden md:flex flex-col items-start p-6 shrink-0">
-          <div className="flex items-center space-x-3 mb-8">
-            <img
-              src={`https://api.dicebear.com/7.x/identicon/svg?seed=${avatarSeed}`}
-              alt="Profile"
-              className="w-10 h-10 rounded-full"
-            />
-            <span className="font-semibold">
-              {loading
-                ? "Loading..."
-                : user?.fullName || user?.FirstName || "User"}
-            </span>
+      <div className="flex flex-grow flex-col md:flex-row mt-8 mb-12 px-4 sm:px-6 lg:px-12 gap-8 relative z-10">
+        
+        {/* Sidebar (Desktop) */}
+        <aside className="w-full md:w-72 hidden md:flex flex-col shrink-0">
+          <div className="bg-white border border-gray-100 rounded-[27px] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.04)] flex flex-col h-fit sticky top-28">
+            
+            {/* User Profile Section */}
+            <div className="flex items-center space-x-4 mb-10 p-3 bg-gray-50 rounded-2xl border border-gray-100">
+              <div className="w-10 h-10 rounded-full border border-[#4FC1FF]/30 bg-white shadow-sm overflow-hidden flex items-center justify-center">
+                {avatarSeed ? (
+                   <img
+                   src={`https://api.dicebear.com/7.x/identicon/svg?seed=${avatarSeed}`}
+                   alt="Profile"
+                   className="w-full h-full object-cover"
+                 />
+                ) : (
+                  <div className="w-full h-full bg-gray-200 animate-pulse" />
+                )}
+              </div>
+              <div className="flex flex-col">
+                <span className="font-bold text-[#242F46] text-sm truncate w-32">
+                  {loading ? "Loading..." : user?.fullName || user?.FirstName || "Guest User"}
+                </span>
+                <span className="text-[10px] text-[#4FC1FF] font-bold uppercase tracking-widest">Inquirer</span>
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <nav className="flex flex-col w-full space-y-2">
+              {menuItems.map((item) => {
+                const isActive = activeTab === item.name;
+                const baseClasses = `flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 font-bold text-sm w-full text-left ${
+                  isActive
+                    ? "bg-[#242F46] text-white shadow-lg shadow-gray-200"
+                    : "text-gray-500 hover:bg-gray-50 hover:text-[#242F46]"
+                }`;
+
+                return item.isDynamic ? (
+                  <button key={item.name} onClick={handleResponsesNavigation} className={baseClasses}>
+                    <span className={isActive ? "text-[#4FC1FF]" : "text-gray-400"}>{item.icon}</span>
+                    <span>{item.name}</span>
+                  </button>
+                ) : (
+                  <Link key={item.name} to={item.path} className={baseClasses}>
+                    <span className={isActive ? "text-[#4FC1FF]" : "text-gray-400"}>{item.icon}</span>
+                    <span>{item.name}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <button
+              onClick={handleLogout}
+              className="mt-8 flex items-center gap-4 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition-all font-bold text-sm"
+            >
+              <FaSignOutAlt />
+              <span>Logout</span>
+            </button>
           </div>
-
-          <nav className="flex flex-col w-full space-y-2">
-            {menuItems.map((item) =>
-              item.name === "Responses" ? (
-                <button
-                  key={item.name}
-                  onClick={handleResponsesClick}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-md text-left ${
-                    activeTab === item.name
-                      ? "bg-[#E5F0F5] font-medium"
-                      : "hover:bg-gray-100"
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.name}</span>
-                </button>
-              ) : (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-md ${
-                    activeTab === item.name
-                      ? "bg-[#E5F0F5] font-medium"
-                      : "hover:bg-gray-100"
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.name}</span>
-                </Link>
-              )
-            )}
-          </nav>
-
-          {/* Logout (Desktop) */}
-          <button
-            onClick={handleLogout}
-            className="mt-auto flex items-center gap-3 px-3 py-2 rounded-md text-red-600 hover:bg-red-200 w-full"
-          >
-            <FaSignOutAlt />
-            <span>Logout</span>
-          </button>
         </aside>
 
-        {/* Page Content */}
-        <main className="flex-grow bg-[#F7FAFC] shadow-sm rounded-lg p-4 sm:p-6 md:p-8 w-full max-w-full overflow-x-auto">
+        {/* Page Content Area */}
+        <main className="flex-grow w-full max-w-full">
           {children}
         </main>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       <div
-        className={`fixed top-0 right-0 h-full w-[75%] sm:w-[60%] bg-gradient-to-b from-[#2075A3] to-[#0C2C3D] text-white shadow-lg border-l border-white/20 z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full w-[80%] sm:w-[60%] bg-[#242F46] text-white shadow-2xl z-[60] transform transition-transform duration-500 ease-in-out ${
           menuOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex justify-between items-center px-5 py-4 border-b border-white/20">
-          <h2 className="text-xl font-semibold">Menu</h2>
-          <FaTimes
-            className="text-xl cursor-pointer hover:text-[#4FC1FF]"
+        <div className="flex justify-between items-center px-6 py-6 border-b border-white/10">
+          <h2 className="text-xl font-bold tracking-tight">Legal<span className="text-[#4FC1FF]">Menu</span></h2>
+          <button 
             onClick={() => setMenuOpen(false)}
-          />
+            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+          >
+            <FaTimes className="text-2xl" />
+          </button>
         </div>
 
-        <div className="flex flex-col px-6 py-6 space-y-4 text-base">
-          {menuItems.map((item) =>
-            item.name === "Responses" ? (
+        <div className="flex flex-col px-8 py-10 space-y-6">
+          {menuItems.map((item) => {
+            const isActive = activeTab === item.name;
+            return (
               <button
                 key={item.name}
                 onClick={() => {
-                  setMenuOpen(false);
-                  handleResponsesClick();
+                  if (item.isDynamic) {
+                    handleResponsesNavigation();
+                  } else {
+                    navigate(item.path);
+                    setMenuOpen(false);
+                  }
                 }}
-                className={`flex items-center gap-3 ${
-                  activeTab === item.name
-                    ? "text-[#4FC1FF] font-medium"
-                    : "hover:text-[#4FC1FF]"
+                className={`flex items-center gap-4 text-lg font-bold text-left transition-colors ${
+                  isActive ? "text-[#4FC1FF]" : "text-white/70 hover:text-white"
                 }`}
               >
-                {item.icon}
-                {item.name}
+                <span className="opacity-80">{item.icon}</span>
+                <span>{item.name}</span>
               </button>
-            ) : (
-              <Link
-                key={item.name}
-                to={item.path}
-                onClick={() => setMenuOpen(false)}
-                className={`flex items-center gap-3 ${
-                  activeTab === item.name
-                    ? "text-[#4FC1FF] font-medium"
-                    : "hover:text-[#4FC1FF]"
-                }`}
-              >
-                {item.icon}
-                {item.name}
-              </Link>
-            )
-          )}
+            );
+          })}
 
-          {/* Logout (Mobile) */}
           <button
-            onClick={() => {
-              setMenuOpen(false);
-              handleLogout();
-            }}
-            className="flex items-center gap-3 text-red-300 hover:text-red-400 mt-6"
+            onClick={handleLogout}
+            className="flex items-center gap-4 text-red-400 font-bold text-lg pt-10 border-t border-white/10 text-left"
           >
             <FaSignOutAlt />
-            Logout
+            <span>Logout</span>
           </button>
         </div>
       </div>
+
+      {/* Mobile Overlay */}
+      {menuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[55] md:hidden"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
     </div>
   );
 };
