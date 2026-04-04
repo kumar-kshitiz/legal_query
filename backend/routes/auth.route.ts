@@ -13,8 +13,8 @@ const router = express.Router();
 
 router.post('/signup' , validateSignup, signup);
 router.post('/signin', validateSignin, signin);
-// router.get("/google", googleAuth);
-// router.get("/google/callback", googleCallback);
+router.get("/google", googleAuth);
+router.get("/google/callback", googleCallback);
 router.get('/me', authenticate, getCurrentUser);
 router.post("/logout", logout);
 

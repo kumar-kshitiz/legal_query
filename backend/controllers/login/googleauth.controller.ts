@@ -9,6 +9,8 @@ export const googleAuth = (req: Request, res: Response): void => {
   const scope = encodeURIComponent("openid email profile");
   const responseType = "code";
 
+  console.log(googleConfig.redirectUri);
+
   // generate cryptographically secure state
   const state = crypto.randomBytes(16).toString("hex");
 
@@ -17,7 +19,7 @@ export const googleAuth = (req: Request, res: Response): void => {
   res.cookie("oauth_state", state, {
     httpOnly: true,
     secure: isProd,
-    sameSite: "none",
+    sameSite: isProd ? "none" : "lax",
     maxAge: 5 * 60 * 1000,
     path: "/",
   });

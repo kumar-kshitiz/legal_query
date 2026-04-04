@@ -105,7 +105,7 @@ export const updateUser = async (req: any, res: Response) => {
       updateData.password = await bcrypt.hash(newPassword, SALT_ROUNDS);
     }
 
-    const allowedFields = ["fullName", "email", "role", "status", "password"];
+    const allowedFields = ["fullName", "email", "phone", "status", "password"];
     const safeData = Object.fromEntries(
       Object.entries(updateData).filter(([key]) => allowedFields.includes(key))
     );

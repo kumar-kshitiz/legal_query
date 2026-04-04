@@ -1,11 +1,13 @@
-// controllers/login/googlecallback.controller.ts
 import type { Request, Response } from "express";
 import { OAuth2Client } from "google-auth-library";
-import googleConfig from "../../Config/google";
-import { signJwt, cookieOptions, COOKIE_NAME } from "../../Config/auth.service";
+import jwt from "jsonwebtoken";
 import { User } from "../../models/user.model";
 
-const client = new OAuth2Client(googleConfig.clientId, googleConfig.clientSecret, googleConfig.redirectUri);
+const client = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID,
+  process.env.GOOGLE_CLIENT_SECRET,
+  process.env.GOOGLE_REDIRECT_URI
+);
 
 export const googleCallback = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -18,98 +20,94 @@ export const googleCallback = async (req: Request, res: Response): Promise<void>
       return;
     }
 
-    // Verify state to mitigate CSRF
     if (!state || !cookieState || state !== cookieState) {
       res.clearCookie("oauth_state");
       res.status(400).send("Invalid or missing OAuth state.");
       return;
     }
 
-    // Exchange code for tokens using Google lib
-    const { tokens } = await client.getToken({
-      code,
-      // clientId, clientSecret and redirect are already set in client constructor
-    });
+    // 🔹 Exchange code
+    const { tokens } = await client.getToken({ code });
 
     if (!tokens.id_token) {
-      console.error("No id_token returned by Google");
-      res.status(500).send("No ID token returned by Google");
+      res.status(500).send("No ID token returned");
       return;
     }
 
-    // Verify id_token
+    // 🔹 Verify Google token (from :contentReference[oaicite:0]{index=0})
     const ticket = await client.verifyIdToken({
       idToken: tokens.id_token,
-      audience: googleConfig.clientId,
+      audience: process.env.GOOGLE_CLIENT_ID,
     });
 
     const payload = ticket.getPayload();
     if (!payload) {
-      res.status(400).send("Unable to verify Google user.");
+      res.status(400).send("Invalid Google user");
       return;
     }
 
-    const { sub: oauthId, email, email_verified, given_name, family_name, picture } = payload as any;
+    const { sub, email, given_name, family_name, picture } = payload as any;
 
     if (!email) {
-      res.status(400).send("Google account does not have an email.");
+      res.status(400).send("Email not found");
       return;
     }
 
-    // Find or create user — keep schema-compatible
-    let user = await User.findOne({ email }).exec();
+    //  Find or create user
+    let user = await User.findOne({ email });
+
     if (!user) {
-      // Create minimal user record for OAuth user (no local password)
       user = new User({
-        fullName: `${given_name || ""} ${family_name || ""}`.trim() || given_name || family_name || email,
+        fullName:
+          `${given_name || ""} ${family_name || ""}`.trim() || email,
         email,
-        password: undefined, // no local password
         role: "Client",
         status: "active",
-        googleId: oauthId,
+        googleId: sub,
         provider: "google",
         picture,
-      } as any);
+      });
       await user.save();
-    } else {
-      // update googleId/picture if missing
-      let changed = false;
-      if (!user.googleId && oauthId) {
-        (user as any).googleId = oauthId;
-        changed = true;
-      }
-      if (!user.provider) {
-        (user as any).provider = "google";
-        changed = true;
-      }
-      if (!user.picture && picture) {
-        (user as any).picture = picture;
-        changed = true;
-      }
-      if (changed) await user.save();
     }
 
-    // Create app JWT
-    const tokenPayload = {
-      userId: user._id,
-      email: user.email,
-      role: user.role,
-    };
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET missing");
+    }
 
-    const accessToken = signJwt(tokenPayload);
+    const accessToken = jwt.sign(
+      { userId: user._id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
-    // clear oauth_state
+    const refreshToken = jwt.sign(
+      { userId: user._id, role: user.role, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    const isProd = process.env.NODE_ENV === "production";
+
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
+      maxAge: 15 * 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
     res.clearCookie("oauth_state");
 
-    // set HttpOnly cookie (name matches your middleware expectation: accessToken)
-    res.cookie(COOKIE_NAME, accessToken, cookieOptions());
+    return res.redirect(`${process.env.USER_FRONTEND_URL}/profile`);
 
-    // Redirect to frontend callback (no token in query)
-    const redirectTo = `${googleConfig.frontendUrl.replace(/\/$/, "")}/auth/google/success`;
-    return res.redirect(redirectTo);
   } catch (err) {
     console.error("Google OAuth error:", err);
-    const redirectTo = `${googleConfig.frontendUrl.replace(/\/$/, "")}/login?error=oauth_failed`;
-    return res.redirect(redirectTo);
+    return res.redirect("http://localhost:3000/login?error=oauth_failed");
   }
 };
