@@ -6,13 +6,17 @@ import {
   updateUser,
   deleteUser
 } from "../controllers/user/user.controller";
+import { requireAdmin } from "../middlewares/requireAdmin";
+import { userPersonalUpdate } from "../controllers/user/userpersonal.controller";
 
 const router = express.Router();
 
-router.get("/", getUsers);
-router.post("/", createUser);
-router.get("/:id", getUserById);
-router.put("/:id", updateUser);
-router.delete("/:id", deleteUser);
+router.patch("/personal-details",userPersonalUpdate);
+router.get("/", requireAdmin, getUsers);
+router.post("/",requireAdmin, createUser);
+router.get("/:id",requireAdmin, getUserById);
+router.put("/:id",requireAdmin, updateUser);
+router.delete("/:id",requireAdmin, deleteUser);
+
 
 export default router;

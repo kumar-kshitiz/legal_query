@@ -8,7 +8,8 @@ export const requireAdmin = (
   next: NextFunction
 ) => {
   if (req.user?.role !== "Admin") {
-    return res.status(403).json({ message: "Admin access required" });
+    console.log("hello user");
+    return res.status(403).json({ message: "asAdmin access required" });
   }
   next();
 };

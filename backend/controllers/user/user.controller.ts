@@ -83,9 +83,10 @@ export const createUser = async (req: Request, res: Response) => {
   }
 };
 
-// Update user profile or password
+// Update User
 export const updateUser = async (req: any, res: Response) => {
   try {
+    // console.log("rae");
     const userId = req.user?.userId || req.params.id; 
     const { currentPassword, newPassword, ...updateData } = req.body;
 

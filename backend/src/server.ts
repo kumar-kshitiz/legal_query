@@ -96,7 +96,7 @@ app.get("/", (req, res) => {
 app.use("/api/queries",authenticate,queryRoutes);
 app.use("/api/faqs",authenticate, faqRoutes);
 app.use("/api/analytics",authenticate,requireAdmin,analyticsRoutes);
-app.use("/api/user",authenticate,requireAdmin,adminRoutes);
+app.use("/api/user",authenticate,adminRoutes);
 
 
 app.use("/api/auth",authRoutes);
