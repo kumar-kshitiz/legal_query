@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MoreVertical, Paperclip, Search, Send } from "lucide-react";
+import { MoreVertical, Paperclip, Search, Send, User, MessageSquare } from "lucide-react";
 import { getSocket } from "../../lib/socket";
 import api from "@/config/api";
 import { useSearchParams } from "react-router-dom";
@@ -14,6 +14,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 const socket = getSocket();
 
@@ -60,6 +61,15 @@ const SupportQueries = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [searchParams] = useSearchParams();
   const queryIdFromURL = searchParams.get("queryId");
+
+  // Auto-scroll to bottom when messages change
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   useEffect(() => {
     socket.connect();
@@ -186,61 +196,78 @@ const SupportQueries = () => {
     }
   };
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   return (
-    <div className="h-full flex flex-col gap-4">
+    <div className="h-full flex flex-col gap-4 max-w-7xl mx-auto w-full p-4">
       <div>
-        <h1 className="text-3xl font-bold">Support Queries</h1>
-        <p className="text-muted-foreground">
-          Each conversation represents one legal query
+        <h1 className="text-2xl font-bold tracking-tight">Support Queries</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage and respond to legal inquiries in real-time.
         </p>
       </div>
 
-      <Card className="flex flex-1 overflow-hidden">
-        <div className="w-80 border-r flex flex-col">
-          <div className="p-4 border-b">
+      {/* FIXED HEIGHT CONTAINER */}
+      <Card className="flex h-[calc(100vh-180px)] min-h-[500px] overflow-hidden shadow-sm">
+        {/* SIDEBAR */}
+        <div className="w-80 border-r flex flex-col bg-slate-50/50">
+          <div className="p-4 border-b bg-white">
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search queries…" className="pl-10" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search queries..." className="pl-9 h-9" />
             </div>
           </div>
 
           <ScrollArea className="flex-1">
-            {queries.map((q) => (
-              <div
-                key={q._id}
-                onClick={() => setActiveQuery(q)}
-                className={`p-4 cursor-pointer border-b ${
-                  activeQuery?._id === q._id ? "bg-muted" : ""
-                }`}
-              >
-                <h4 className="font-semibold text-sm">
-                  {q.subject.split(" ").slice(0, 3).join(" ")}
-                  {q.subject.split(" ").length > 3 && "..."}
-                </h4>
-
-                <p className="text-sm text-muted-foreground truncate">
-                  {q.fullName} • {q.gender}, {q.age}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  By: {q.userId.fullName}
-                </p>
-              </div>
-            ))}
+            <div className="flex flex-col">
+              {queries.map((q) => (
+                <div
+                  key={q._id}
+                  onClick={() => setActiveQuery(q)}
+                  className={`p-4 cursor-pointer border-b transition-colors hover:bg-muted/50 ${
+                    activeQuery?._id === q._id ? "bg-white shadow-sm z-10" : ""
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-1">
+                    <h4 className={`font-semibold text-sm truncate pr-2 ${activeQuery?._id === q._id ? "text-primary" : ""}`}>
+                      {q.subject}
+                    </h4>
+                    {q.status === 'closed' && <Badge variant="secondary" className="text-[10px] h-4">Closed</Badge>}
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {q.fullName} • {q.city}
+                  </p>
+                  <p className="text-[10px] mt-1 text-muted-foreground uppercase tracking-wider font-medium">
+                    {q.issueCategory}
+                  </p>
+                </div>
+              ))}
+            </div>
           </ScrollArea>
         </div>
 
+        {/* CHAT AREA */}
         {activeQuery ? (
-          <div className="flex-1 flex flex-col">
-            <div className="p-4 border-b">
-              <div className="flex justify-between">
-                <h3 className="font-semibold">{activeQuery.subject}</h3>
+          <div className="flex-1 flex flex-col bg-white">
+            {/* CHAT HEADER */}
+            <div className="p-4 border-b flex items-center justify-between bg-white">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                  <User className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm leading-none">{activeQuery.fullName}</h3>
+                  <p className="text-xs text-muted-foreground mt-1 truncate max-w-[400px]">
+                    {activeQuery.subject}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant={activeQuery.status === 'closed' ? "outline" : "default"} className="capitalize">
+                  {activeQuery.status}
+                </Badge>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -248,6 +275,7 @@ const SupportQueries = () => {
                     <DropdownMenuItem
                       disabled={activeQuery.status === "closed"}
                       onClick={closeQuery}
+                      className="text-destructive"
                     >
                       Close query
                     </DropdownMenuItem>
@@ -256,41 +284,62 @@ const SupportQueries = () => {
               </div>
             </div>
 
-            <ScrollArea className="flex-1 p-4">
-              {messages.map((m) => (
-                <div
-                  key={m._id}
-                  className={`mb-3 flex ${
-                    m.senderRole === "Admin"
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
-                >
-                  <div className="max-w-[70%] rounded-lg p-3 text-sm bg-muted">
-                    {m.message}
+            {/* MESSAGES */}
+            <ScrollArea className="flex-1 p-6 bg-slate-50/30">
+              <div className="space-y-4">
+                {/* Original Question Context */}
+                <div className="flex justify-center mb-6">
+                  <div className="bg-amber-50 border border-amber-100 p-4 rounded-lg text-xs max-w-[80%] text-amber-900">
+                    <p className="font-bold mb-1">Original Inquiry:</p>
+                    {activeQuery.question}
                   </div>
                 </div>
-              ))}
-              <div ref={messagesEndRef} />
+
+                {messages.map((m) => (
+                  <div
+                    key={m._id}
+                    className={`flex ${
+                      m.senderRole === "Admin" ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm shadow-sm ${
+                        m.senderRole === "Admin"
+                          ? "bg-primary text-primary-foreground rounded-tr-none"
+                          : "bg-white border text-slate-900 rounded-tl-none"
+                      }`}
+                    >
+                      {m.message}
+                      <div className={`text-[10px] mt-1 opacity-70 ${m.senderRole === "Admin" ? "text-right" : "text-left"}`}>
+                        {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
             </ScrollArea>
 
-            <div className="p-4 border-t">
+            {/* INPUT AREA */}
+            <div className="p-4 border-t bg-white">
               {activeQuery.status === "closed" ? (
-                <div className="text-center text-sm text-muted-foreground">
-                  You have closed this query. Messaging is disabled.
+                <div className="bg-muted/50 py-3 px-4 rounded-md text-center text-sm text-muted-foreground border flex items-center justify-center gap-2">
+                   <MessageSquare className="h-4 w-4" />
+                   This conversation is closed.
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <Button variant="outline" size="icon">
-                    <Paperclip className="h-4 w-4" />
+                <div className="flex gap-2 items-center">
+                  <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground">
+                    <Paperclip className="h-5 w-5" />
                   </Button>
                   <Input
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                    placeholder="Type a message…"
+                    placeholder="Write a response..."
+                    className="flex-1 border-none bg-slate-100 focus-visible:ring-1 focus-visible:ring-primary shadow-none"
                   />
-                  <Button onClick={sendMessage}>
+                  <Button onClick={sendMessage} size="icon" className="shrink-0 rounded-full">
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
@@ -298,8 +347,9 @@ const SupportQueries = () => {
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted-foreground">
-            Select a query to start chatting
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground bg-slate-50/30">
+            <MessageSquare className="h-12 w-12 mb-4 opacity-20" />
+            <p>Select a query from the list to view conversation</p>
           </div>
         )}
       </Card>

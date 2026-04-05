@@ -11,7 +11,7 @@ const NotFound = () => {
         <h2 className="text-2xl font-semibold text-gray-700 mb-4">Page Not Found</h2>
         <p className="text-gray-600 mb-8">The admin page you're looking for doesn't exist.</p>
         <Button asChild>
-          <Link to="/">
+          <Link to="/admin">
             <Home className="h-4 w-4 mr-2" />
             Back to Admin Dashboard
           </Link>

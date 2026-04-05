@@ -69,7 +69,7 @@ export default function FaqForm({ initial, onSave, onCancel }: FaqFormProps) {
               <SelectItem value="Startup Compliance">Startup Compliance</SelectItem>
               <SelectItem value="Dispute Resolution">Dispute Resolution</SelectItem>
               <SelectItem value="Civil and Personal Issues">Civil and Personal Issues</SelectItem>
-              <SelectItem value="Miscellaneous">Miscellaneous</SelectItem>
+              <SelectItem value="Miscellaneous Concerns">Miscellaneous Concerns</SelectItem>
               <SelectItem value="Legal initiatives">Legal initiatives</SelectItem>
               
             </SelectContent>

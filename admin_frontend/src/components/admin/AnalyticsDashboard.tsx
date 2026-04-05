@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import axios from "axios"; 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from "recharts";
-import { TrendingUp, Users, MessageSquare, Download } from "lucide-react";
-import { AnalyticsData } from "../../lib/types"; // Import types from the new file
+import { TrendingUp, Users, MessageSquare, Download, Loader2 } from "lucide-react";
+import { AnalyticsData } from "../../lib/analytics"; 
 import api from "@/config/api";
+
+const COLORS = ["#2563eb", "#10b981", "#f59e0b", "#6366f1", "#8b5cf6"];
 
 const AnalyticsDashboard = () => {
   const [data, setData] = useState<AnalyticsData | null>(null);
@@ -14,171 +15,176 @@ const AnalyticsDashboard = () => {
   const [timeRange, setTimeRange] = useState("last30days");
 
   useEffect(() => {
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const response = await api.get("/analytics", {
-        params: { range: timeRange },
-      });
-      setData(response.data);
-    } catch (error) {
-      console.error("Failed to fetch analytics:", error);
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-  loadData();
-}, [timeRange]);
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const response = await api.get("/analytics", {
+          params: { range: timeRange },
+        });
+        setData(response.data);
+      } catch (error) {
+        console.error("Failed to fetch analytics:", error);
+        setData(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, [timeRange]);
 
-
-  // Handler to export chart data to CSV (no changes needed)
   const handleExport = () => {
     if (!data) return;
-
     const trends = data.queryTrends;
-    let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Month,Submitted Queries,Resolved Queries\n";
-
-    trends.forEach(row => {
-      csvContent += `${row.month},${row.queries},${row.resolved}\n`;
-    });
-
+    let csvContent = "data:text/csv;charset=utf-8,Month,Submitted Queries,Resolved Queries\n";
+    trends.forEach(row => { csvContent += `${row.month},${row.queries},${row.resolved}\n`; });
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `query_trends_report_${timeRange}.csv`);
+    link.setAttribute("download", `report_${timeRange}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  if (loading) return <div className="p-8 text-center">Loading dashboard...</div>;
-  if (!data) return <div className="p-8 text-center">Failed to load analytics. Please try again.</div>;
+  // Professional Loading State
+  if (loading && !data) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground animate-pulse">Synchronizing platform metrics...</p>
+      </div>
+    );
+  }
+
+  if (!data) return <div className="p-8 text-center text-destructive">Failed to load analytics. Please check your connection.</div>;
 
   return (
-    <div className="space-y-3 sm:space-y-4 lg:space-y-6">
-      <div className="flex flex-col space-y-3 sm:space-y-4 lg:flex-row lg:justify-between lg:items-center lg:space-y-0">
+    <div className="space-y-6 pb-10">
+      {/* Header Section */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b pb-6">
         <div>
-          <h1 className="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Analytics Dashboard</h1>
-          <p className="text-xs sm:text-sm lg:text-base text-gray-600">Platform performance metrics and insights</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Analytics Dashboard</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Real-time performance metrics and user engagement insights.</p>
         </div>
-        <div className="flex flex-col xs:flex-row space-y-2 xs:space-y-0 xs:space-x-2 lg:space-x-2">
+        <div className="flex items-center gap-3">
           <Select value={timeRange} onValueChange={setTimeRange}>
-            <SelectTrigger className="w-full xs:w-[140px] lg:w-[180px] h-8 sm:h-9 lg:h-10 text-xs sm:text-sm">
-              <SelectValue />
+            <SelectTrigger className="w-[140px] lg:w-[180px] bg-white shadow-sm border-slate-200">
+              <SelectValue placeholder="Select Range" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="last7days">Last 7 days</SelectItem>
-              <SelectItem value="last30days">Last 30 days</SelectItem>
-              <SelectItem value="last90days">Last 90 days</SelectItem>
-              <SelectItem value="lastyear">Last year</SelectItem>
+              <SelectItem value="last7days">Past Week</SelectItem>
+              <SelectItem value="last30days">Past 30 Days</SelectItem>
+              <SelectItem value="last90days">Quarterly</SelectItem>
+              <SelectItem value="lastyear">Year to Date</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" className="h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-2 sm:px-3 lg:px-4" onClick={handleExport}>
-            <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-            <span className="hidden sm:inline">Export Report</span>
-            <span className="sm:hidden">Export</span>
+          <Button variant="default" size="sm" className="shadow-sm gap-2" onClick={handleExport}>
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Export Data</span>
           </Button>
         </div>
       </div>
 
-      {/* The rest of the JSX remains exactly the same, as it correctly reads from the 'data' state */}
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3 lg:gap-4 xl:gap-6">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-2 sm:p-3 lg:p-4">
-            <CardTitle className="text-xs sm:text-sm lg:text-base font-medium">Total Queries</CardTitle>
-            <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent className="p-2 sm:p-3 lg:p-4 pt-0">
-            <div className="text-base sm:text-lg lg:text-xl xl:text-2xl font-bold">{data.totalQueries}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-2 sm:p-3 lg:p-4">
-            <CardTitle className="text-xs sm:text-sm lg:text-base font-medium">Active Users</CardTitle>
-            <Users className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
-          </CardHeader>
-          <CardContent className="p-2 sm:p-3 lg:p-4 pt-0">
-            <div className="text-base sm:text-lg lg:text-xl xl:text-2xl font-bold">{data.activeUsers}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 p-2 sm:p-3 lg:p-4">
-            <CardTitle className="text-xs sm:text-sm lg:text-base font-medium">Resolution Rate</CardTitle>
-            <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 text-purple-600" />
-          </CardHeader>
-          <CardContent className="p-2 sm:p-3 lg:p-4 pt-0">
-            <div className="text-base sm:text-lg lg:text-xl xl:text-2xl font-bold">{data.resolutionRate}</div>
-          </CardContent>
-        </Card>
+      {/* Metric Highlights */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        {[
+          { title: "Total Queries", value: data.totalQueries, icon: MessageSquare, color: "text-blue-600", bg: "bg-blue-50" },
+          { title: "Active Users", value: data.activeUsers, icon: Users, color: "text-emerald-600", bg: "bg-emerald-50" },
+          { title: "Resolution Rate", value: data.resolutionRate, icon: TrendingUp, color: "text-violet-600", bg: "bg-violet-50" }
+        ].map((item, i) => (
+          <Card key={i} className="hover:shadow-md transition-shadow duration-200 border-slate-200">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-slate-500 uppercase tracking-wider">{item.title}</CardTitle>
+              <div className={`p-2 rounded-lg ${item.bg}`}>
+                <item.icon className={`h-4 w-4 ${item.color}`} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl lg:text-3xl font-bold text-slate-900">{item.value}</div>
+              <p className="text-xs text-muted-foreground mt-1">Based on selected timeframe</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
-        <Card>
-          <CardHeader className="p-3 sm:p-4 lg:p-6">
-            <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Query Trends</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Monthly queries submitted and resolved</CardDescription>
+      {/* Main Insights Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Bar Chart */}
+        <Card className="border-slate-200 shadow-sm overflow-hidden">
+          <CardHeader className="bg-slate-50/50 border-b">
+            <CardTitle className="text-lg">Query Volume Trends</CardTitle>
+            <CardDescription>Comparison between submitted and resolved inquiries</CardDescription>
           </CardHeader>
-          <CardContent className="p-3 sm:p-4 lg:p-6 pt-0">
-            <ResponsiveContainer width="100%" height={250} className="lg:h-[300px]">
-              <BarChart data={data.queryTrends}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="queries" fill="#3b82f6" name="Submitted" />
-                <Bar dataKey="resolved" fill="#10b981" name="Resolved" />
+          <CardContent className="pt-6">
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={data.queryTrends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                <Tooltip 
+                  cursor={{ fill: '#f8fafc' }}
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
+                <Bar dataKey="queries" fill="#2563eb" radius={[4, 4, 0, 0]} name="Inbound" />
+                <Bar dataKey="resolved" fill="#10b981" radius={[4, 4, 0, 0]} name="Closed" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="p-3 sm:p-4 lg:p-6">
-            <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Query Categories</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Distribution of queries by category</CardDescription>
+
+        {/* Pie Chart */}
+        <Card className="border-slate-200 shadow-sm overflow-hidden">
+          <CardHeader className="bg-slate-50/50 border-b">
+            <CardTitle className="text-lg">Category Distribution</CardTitle>
+            <CardDescription>Breakdown of queries by legal department</CardDescription>
           </CardHeader>
-          <CardContent className="p-3 sm:p-4 lg:p-6 pt-0">
-            <ResponsiveContainer width="100%" height={250} className="lg:h-[300px]">
+          <CardContent className="pt-6">
+            <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
                   data={data.categoryData}
-                  cx="50%"
-                  cy="50%"
+                  innerRadius={60}
                   outerRadius={100}
-                  fill="#8884d8"
+                  paddingAngle={5}
                   dataKey="value"
-                  nameKey="name"
-                  label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+                  label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
                 >
-                  {data.categoryData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color || "#8884d8"} />
+                  {data.categoryData.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value, name) => [`${value} queries`, name]} />
-                <Legend />
+                <Tooltip />
+                <Legend iconType="circle" layout="vertical" align="right" verticalAlign="middle" />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
-          <CardHeader className="p-3 sm:p-4 lg:p-6">
-            <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">User Growth</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Monthly active users on the platform</CardDescription>
+
+        {/* User Growth Chart */}
+        <Card className="lg:col-span-2 border-slate-200 shadow-sm overflow-hidden">
+          <CardHeader className="bg-slate-50/50 border-b">
+            <CardTitle className="text-lg">Active Engagement Growth</CardTitle>
+            <CardDescription>Monthly active users trend over the platform lifecycle</CardDescription>
           </CardHeader>
-          <CardContent className="p-3 sm:p-4 lg:p-6 pt-0">
-            <ResponsiveContainer width="100%" height={250} className="lg:h-[300px]">
-              <LineChart data={data.userGrowth}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="users" name="Active Users" stroke="#3b82f6" strokeWidth={2} />
+          <CardContent className="pt-6">
+            <ResponsiveContainer width="100%" height={320}>
+              <LineChart data={data.userGrowth} margin={{ top: 10, right: 30, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="users" 
+                  stroke="#6366f1" 
+                  strokeWidth={3} 
+                  dot={{ r: 4, fill: "#6366f1", strokeWidth: 2, stroke: "#fff" }}
+                  activeDot={{ r: 6, strokeWidth: 0 }}
+                  name="Monthly Users" 
+                />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
