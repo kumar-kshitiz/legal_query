@@ -20,7 +20,7 @@ export const fetchMe = async (): Promise<UserProfile> => {
 };
 
 export const updateProfile = async (userId: string, payload: Partial<UserProfile>): Promise<UserProfile> => {
-  const resp = await api.put<UserProfile>(`/user/${userId}`, payload);
+  const resp = await api.patch<UserProfile>(`/user/personal-details`, payload);
   return resp.data;
 };
 

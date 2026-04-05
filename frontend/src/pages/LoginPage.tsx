@@ -33,8 +33,8 @@ export default function LoginPage() {
 
   const handleGoogleSignin = () => {
     const backendUrl =
-      (import.meta as any).env?.VITE_API_URL || "http://localhost:3000";
-    window.location.href = `${backendUrl}/api/auth/google`;
+      (import.meta as any).env?.VITE_API_BASE_URL || "http://localhost:3000/api";
+    window.location.href = `${backendUrl}/auth/google`;
   };
 
   return (

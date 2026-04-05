@@ -33,7 +33,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     const path = location.pathname;
     if (path === "/") return "Home Page";
     if (path.startsWith("/UserQuery")) return "Responses";
-    if (path.startsWith("/Profile")) return "Profile";
+    if (path.startsWith("/profile")) return "Profile";
     if (path.startsWith("/about")) return "About";
     return "";
   }, [location.pathname]);
@@ -73,7 +73,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const menuItems = [
     { name: "Home Page", icon: <FaHome />, path: "/" },
     { name: "Responses", icon: <FaClipboardList />, path: "/UserQuery", isDynamic: true },
-    { name: "Profile", icon: <FaUser />, path: "/Profile" },
+    { name: "Profile", icon: <FaUser />, path: "/profile" },
     { name: "About", icon: <FaInfoCircle />, path: "/about" },
   ];
 
@@ -114,7 +114,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 {avatarSeed ? (
                    <img
                    src={`https://api.dicebear.com/7.x/identicon/svg?seed=${avatarSeed}`}
-                   alt="Profile"
+                   alt="profile"
                    className="w-full h-full object-cover"
                  />
                 ) : (
@@ -176,7 +176,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         }`}
       >
         <div className="flex justify-between items-center px-6 py-6 border-b border-white/10">
-          <h2 className="text-xl font-bold tracking-tight">Legal<span className="text-[#4FC1FF]">Menu</span></h2>
+          <h2 className="text-xl font-bold tracking-tight">Legal<span className="text-[#4FC1FF]">Solutions</span></h2>
           <button 
             onClick={() => setMenuOpen(false)}
             className="p-2 hover:bg-white/10 rounded-full transition-colors"

@@ -36,7 +36,7 @@ export default function SignupPage() {
 
   const handleGoogleSignup = () => {
     const backendUrl =
-      (import.meta as any).env?.VITE_API_URL || "http://localhost:3000";
+      (import.meta as any).env?.VITE_API_BASE_URL || "http://localhost:3000/api";
     window.location.href = `${backendUrl}/auth/google`;
   };
 
