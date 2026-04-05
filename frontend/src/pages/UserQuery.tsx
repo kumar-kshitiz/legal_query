@@ -282,7 +282,7 @@ const UserQuery = () => {
                           value={messageInput}
                           onChange={(e) => setMessageInput(e.target.value)}
                           disabled={!canUserReply}
-                          placeholder={query.status === "closed" ? "Thread is closed" : canUserReply ? "Compose your response..." : "Wait for an admin response to reply..."}
+                          placeholder={query.status === "closed" ? "Case is closed" : canUserReply ? "Compose your response..." : "Wait for an admin response to reply..."}
                           className="w-full bg-transparent p-4 text-sm outline-none resize-none placeholder:text-slate-400 font-medium"
                         />
                         <div className="flex items-center justify-between p-3 border-t border-slate-50">
