@@ -6,12 +6,24 @@ import { ChatModel } from "../../models/chat.model";
 // GET /api/query
 export const getQueries = async (req: Request, res: Response) => {
   try {
-    const queries = await Query.find()
+    const { status, issueCategory, state, city, search } = req.query;
+    let filter: any = {};
+
+    if (status && status !== "all") filter.status = status;
+    if (issueCategory && issueCategory !== "all") filter.issueCategory = issueCategory;
+    if (state) filter.state = { $regex: state, $options: "i" };
+    if (city) filter.city = { $regex: city, $options: "i" };
+    if (search) {
+      filter.$or = [
+        { fullName: { $regex: search, $options: "i" } },
+        { subject: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const queries = await Query.find(filter)
       .populate("userId", "fullName email")
       .sort({ createdAt: -1 })
       .lean();
-
-    // console.log("QUERY SAMPLE:", queries[0]);
 
     res.json(queries);
   } catch (err) {

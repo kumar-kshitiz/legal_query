@@ -44,4 +44,8 @@ coverage/
 *.lcov
 
 
-"backend/.env" 
+admin_frontend/.env
+Uploads/
+
+CLAUDE.md
+.claude/

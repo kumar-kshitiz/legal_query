@@ -16,29 +16,41 @@ export interface FileMetadata {
   size: number;
 }
 
+export interface QueryFilters {
+  status?: string;
+  issueCategory?: string;
+  state?: string;
+  city?: string;
+  search?: string;
+}
+
 export interface Query {
   _id: string;
   fullName: string;
   email: string;
   phone: number;
-  location: string;
+  age: number;
+  gender: string;
+  city: string;
+  state: string;
   issueCategory: QueryCategory;
   subject: string;
   question: string;
   urgencyLevel: QueryUrgency;
   status: QueryStatus;
   document?: FileMetadata;
-  age:number;
-  gender:string;
-  city:string;
-  state:string;
   createdAt?: string;
   updatedAt?: string;
 }
 
-
-export const fetchQueries = async (): Promise<Query[]> => {
-  const { data } = await api.get<Query[]>("/queries");
+export const fetchQueries = async (filters?: QueryFilters): Promise<Query[]> => {
+  const params: Record<string, string> = {};
+  if (filters) {
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value && value !== "all") params[key] = value;
+    });
+  }
+  const { data } = await api.get<Query[]>("/queries", { params });
   return data;
 };
 
