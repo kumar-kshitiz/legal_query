@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -49,10 +49,9 @@ const AdminOverview = ({ loading, error, stats, recentQueries }: Props) => {
   const [localQueries, setLocalQueries] = useState<any[]>(recentQueries);
 
   /* keep local state in sync */
-  if (localQueries !== recentQueries) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    setTimeout(() => setLocalQueries(recentQueries), 0);
-  }
+  useEffect(() => {
+    setLocalQueries(recentQueries);
+  }, [recentQueries]);
 
   if (loading) {
     return (

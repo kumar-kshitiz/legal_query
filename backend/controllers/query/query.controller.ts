@@ -3,15 +3,32 @@ import Query from "../../models/query.model";
 import { User } from "../../models/user.model";
 import { ChatModel } from "../../models/chat.model";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // GET /api/query
 export const getQueries = async (req: Request, res: Response) => {
   try {
-    const queries = await Query.find()
+    const { status, issueCategory, state, city, search } = req.query;
+    let filter: any = {};
+
+    if (status && status !== "all") filter.status = status;
+    if (issueCategory && issueCategory !== "all") filter.issueCategory = issueCategory;
+    if (state) filter.state = { $regex: escapeRegex(state as string), $options: "i" };
+    if (city) filter.city = { $regex: escapeRegex(city as string), $options: "i" };
+    if (search) {
+      const safeSearch = escapeRegex(search as string);
+      filter.$or = [
+        { fullName: { $regex: safeSearch, $options: "i" } },
+        { subject: { $regex: safeSearch, $options: "i" } },
+      ];
+    }
+
+    const queries = await Query.find(filter)
       .populate("userId", "fullName email")
       .sort({ createdAt: -1 })
       .lean();
-
-    // console.log("QUERY SAMPLE:", queries[0]);
 
     res.json(queries);
   } catch (err) {
@@ -25,7 +42,7 @@ export const getQueries = async (req: Request, res: Response) => {
 export const getQuery = async (req: Request, res: Response) => {
   try {
     const query = await Query.findById(req.params.id);
-    if (!query)  res.status(404).json({ message: "Query not found" });
+    if (!query) return res.status(404).json({ message: "Query not found" });
     res.json(query);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch query" });
@@ -102,7 +119,7 @@ export const createQuery = async (req: Request, res: Response) => {
 export const updateQuery = async (req: Request, res: Response) => {
   try {
     const updated = await Query.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!updated)  res.status(404).json({ message: "Query not found" });
+    if (!updated) return res.status(404).json({ message: "Query not found" });
     res.json(updated);
   } catch (err) {
     res.status(400).json({ message: "Failed to update query" });
@@ -113,7 +130,7 @@ export const updateQuery = async (req: Request, res: Response) => {
 export const answerQuery = async (req: Request, res: Response) => {
   try {
     const query = await Query.findById(req.params.id);
-    if (!query)  res.status(404).json({ message: "Query not found" });
+    if (!query) return res.status(404).json({ message: "Query not found" });
 
     if (query.status === "closed") {
       return res.status(403).json({
@@ -139,7 +156,7 @@ export const answerQuery = async (req: Request, res: Response) => {
 export const deleteQuery = async (req: Request, res: Response) => {
   try {
     const deleted = await Query.findByIdAndDelete(req.params.id);
-    if (!deleted)  res.status(404).json({ message: "Query not found" });
+    if (!deleted) return res.status(404).json({ message: "Query not found" });
     res.json({ success: true });
   } catch (err) {
     res.status(400).json({ message: "Failed to delete query" });

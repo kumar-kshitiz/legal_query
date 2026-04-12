@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Download, Eye, Edit, Trash2, ChevronDown, MessageSquare } from "lucide-react";
+import { Search, Download, Eye, Edit, Trash2, ChevronDown, MessageSquare, MapPin, Building2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +36,9 @@ type DialogMode = "view" | "edit" | null;
 const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [stateFilter, setStateFilter] = useState("");
+  const [cityFilter, setCityFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState<Query | null>(null);
   const [queries, setQueries] = useState<Query[]>([]);
   
@@ -45,12 +48,26 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
 
   const { toast } = useToast();
   const navigate = useNavigate();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    fetchQueries()
+  const loadQueries = useCallback(() => {
+    const filters: Record<string, string> = {};
+    if (statusFilter !== "all") filters.status = statusFilter;
+    if (categoryFilter !== "all") filters.issueCategory = categoryFilter;
+    if (stateFilter.trim()) filters.state = stateFilter.trim();
+    if (cityFilter.trim()) filters.city = cityFilter.trim();
+    if (searchTerm.trim()) filters.search = searchTerm.trim();
+
+    fetchQueries(filters)
       .then(setQueries)
       .catch(() => toast({ title: "Failed to fetch queries", variant: "destructive" }));
-  }, [toast]);
+  }, [statusFilter, categoryFilter, stateFilter, cityFilter, searchTerm, toast]);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(loadQueries, 400);
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [loadQueries]);
 
   // Export logic
   const getFilteredQueriesByDateRange = (days?: number) => {
@@ -70,29 +87,33 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     const headers = [
       'Date',
       'User Name',
-      'Email', 
+      'Email',
       'Category',
       'Subject',
       'Description',
+      'Urgency',
       'Status',
-      
+      'Age',
+      'Gender',
+      'City',
     ];
+
+    const escapeCSV = (val: string) => `"${(val || '').replace(/"/g, '""')}"`;
 
     const csvContent = [
       headers.join(','),
       ...data.map(query => [
-        query.createdAt ? new Date(query.createdAt).toLocaleDateString() : '',
-        `"${query.fullName || ''}"`,
-        `"${query.email || ''}"`,
-        `"${query.issueCategory || ''}"`,
-        `"${query.subject || ''}"`,
-        `"${(query.question || '').replace(/"/g, '""')}"`,
-        `"${query.urgencyLevel || ''}"`,
-        `"${query.status || ''}"`,
-        `"${query.age || ''}"`,
-        `"${query.gender || ''}"`,
-        `"${query.city || ''}"`,
-        `"${(query.status || '').replace(/"/g, '""')}"`,
+        escapeCSV(query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ''),
+        escapeCSV(query.fullName || ''),
+        escapeCSV(query.email || ''),
+        escapeCSV(query.issueCategory || ''),
+        escapeCSV(query.subject || ''),
+        escapeCSV(query.question || ''),
+        escapeCSV(query.urgencyLevel || ''),
+        escapeCSV(query.status || ''),
+        escapeCSV(String(query.age || '')),
+        escapeCSV(query.gender || ''),
+        escapeCSV(query.city || ''),
       ].join(','))
     ].join('\n');
 
@@ -146,15 +167,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     exportToCSV(data, filename);
   };
 
-  // Filtering
-  const filteredQueries = queries.filter(query => {
-    const matchesSearch =
-      (query.fullName?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
-      (query.subject?.toLowerCase() ?? "").includes(searchTerm.toLowerCase()) ||
-      (query.issueCategory?.toLowerCase() ?? "").includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || query.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filteredQueries = queries;
 
   // Color helpers
   const getStatusColor = (status: QueryStatus) => {
@@ -252,6 +265,14 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     } catch {
       toast({ title: "Delete failed", variant: "destructive" });
     }
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("all");
+    setCategoryFilter("all");
+    setStateFilter("");
+    setCityFilter("");
   };
 
   // Dialog content: view or edit
@@ -367,22 +388,21 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
           <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Filters & Search</CardTitle>
         </CardHeader>
         <CardContent className="p-3 sm:p-4 lg:p-6 pt-0">
-          <div className="flex flex-col space-y-2 sm:space-y-3 lg:flex-row lg:space-y-0 lg:gap-4">
-            <div className="flex-1">
-              <div className="relative">
+          <div className="space-y-2 sm:space-y-3">
+            {/* Row 1: Search + Status + Category */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+              <div className="relative flex-1">
                 <Search className="absolute left-2 sm:left-3 top-2 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
                 <Input
-                  placeholder="Search queries..."
+                  placeholder="Search by name or subject..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-8 sm:pl-10 h-8 sm:h-9 lg:h-10 text-xs sm:text-sm"
                 />
               </div>
-            </div>
-            <div className="flex flex-col xs:flex-row gap-2 sm:gap-3 lg:gap-4">
               <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
-                <SelectTrigger className="w-full xs:w-[120px] sm:w-[140px] lg:w-[180px] h-8 sm:h-9 lg:h-10 text-xs sm:text-sm">
-                  <SelectValue placeholder="Filter by status" />
+                <SelectTrigger className="w-full sm:w-[150px] h-8 sm:h-9 lg:h-10 text-xs sm:text-sm">
+                  <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
@@ -392,9 +412,43 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                   <SelectItem value="closed">Closed</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={categoryFilter} onValueChange={v => setCategoryFilter(v)}>
+                <SelectTrigger className="w-full sm:w-[160px] h-8 sm:h-9 lg:h-10 text-xs sm:text-sm">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="Legal aid">Legal Aid</SelectItem>
+                  <SelectItem value="startup">Startup</SelectItem>
+                  <SelectItem value="ADR">ADR</SelectItem>
+                  <SelectItem value="property dispute">Property Dispute</SelectItem>
+                  <SelectItem value="miscellaneous">Miscellaneous</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Row 2: State + City + Export */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+              <div className="relative flex-1">
+                <MapPin className="absolute left-2 sm:left-3 top-2 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                <Input
+                  placeholder="Filter by state..."
+                  value={stateFilter}
+                  onChange={(e) => setStateFilter(e.target.value)}
+                  className="pl-8 sm:pl-10 h-8 sm:h-9 lg:h-10 text-xs sm:text-sm"
+                />
+              </div>
+              <div className="relative flex-1">
+                <Building2 className="absolute left-2 sm:left-3 top-2 sm:top-3 h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                <Input
+                  placeholder="Filter by city..."
+                  value={cityFilter}
+                  onChange={(e) => setCityFilter(e.target.value)}
+                  className="pl-8 sm:pl-10 h-8 sm:h-9 lg:h-10 text-xs sm:text-sm"
+                />
+              </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="w-full xs:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-2 sm:px-3 lg:px-4">
+                  <Button variant="outline" className="w-full sm:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-3 sm:px-4">
                     <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                     Export
                     <ChevronDown className="h-3 w-3 sm:h-4 sm:w-4 ml-1 sm:ml-2" />
@@ -531,7 +585,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                         {query.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="py-2 lg:py-4 text-xs lonClick={() => {}}g:text-sm">
+                    <TableCell className="py-2 lg:py-4 text-xs lg:text-sm">
                       {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">

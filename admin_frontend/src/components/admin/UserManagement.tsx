@@ -44,6 +44,7 @@ const UserManagement = () => {
   const [roleFilter, setRoleFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   /* ---------- Load Users ---------- */
   useEffect(() => {
@@ -73,11 +74,15 @@ const UserManagement = () => {
 
   /* ---------- Delete User ---------- */
   const handleDeleteUser = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this user?")) return;
     try {
+      setDeletingId(id);
       await deleteUser(id);
       setUsers(prev => prev.filter(u => u._id !== id));
     } catch {
       setError("Failed to delete user");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -185,6 +190,7 @@ const UserManagement = () => {
                     <Button
                       size="icon"
                       variant="outline"
+                      disabled={deletingId === u._id}
                       onClick={() => handleDeleteUser(u._id)}
                     >
                       <Trash2 className="w-4 h-4" />

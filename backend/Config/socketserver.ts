@@ -29,7 +29,7 @@ export const setupChatSocket = (httpServer: any): Server => {
     path: "/socket.io",
     cors: {
       origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
+        if (!origin) return callback(new Error("Origin header is required"));
 
         const allowedOrigins = [
           process.env.USER_FRONTEND_URL_1,

@@ -40,8 +40,8 @@ export interface IQuery extends Document {
 
 const QuerySchema = new Schema<IQuery>(
   {
-    userId: { 
-      type: Schema.Types.ObjectId, 
+    userId: {
+      type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
       index: true,
@@ -62,7 +62,7 @@ const QuerySchema = new Schema<IQuery>(
     // urgencyLevel: { type: String, enum: ["Low", "Medium", "High", "Critical"], required: true },
     status: { type: String, enum: ["pending", "in progress", "answered", "closed"], default: "pending" },
     // tags: { type: String, required: true },
-    
+
     consent: {
       guidanceAccepted: {
         type: Boolean,
@@ -86,5 +86,12 @@ const QuerySchema = new Schema<IQuery>(
   },
   { timestamps: true }
 );
+
+QuerySchema.index({ status: 1 });
+QuerySchema.index({ issueCategory: 1 });
+QuerySchema.index({ state: 1 });
+QuerySchema.index({ city: 1 });
+QuerySchema.index({ fullName: "text" });
+QuerySchema.index({ status: 1, issueCategory: 1, state: 1, city: 1 });
 
 export default mongoose.model<IQuery>("Query", QuerySchema);

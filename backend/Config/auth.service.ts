@@ -5,7 +5,10 @@ import type { CookieOptions } from "express";
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET ?? "replace_with_a_long_random_string";
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is not set. Server cannot start without it.");
+}
+const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ?? "7d";
 const COOKIE_NAME = process.env.JWT_COOKIE_NAME ?? "accessToken";
 

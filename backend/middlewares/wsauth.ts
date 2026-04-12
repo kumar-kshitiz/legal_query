@@ -31,11 +31,13 @@ const verifyauth = (
     }
 
     const decoded: any = verifyjwtToken(token);
-    // console.log(decoded);
+    if (!decoded || (!decoded.userId && !decoded._id)) {
+      return next(new Error("Invalid token payload"));
+    }
+
     socket.user = {
       id: decoded.userId || decoded._id,
       role: decoded.role,
-    //   email: decoded.email,
     };
 
     // console.log("WS AUTH USER:", socket.user);
