@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { getMedia, getMediaById, createMedia, deleteMedia } from "../controllers/media/media.controller";
-// Add multer middleware for file uploads as needed
+import { authenticate } from "../middlewares/auth.middleware";
+import { requireAdmin } from "../middlewares/requireAdmin";
 
 const router = Router();
 
 router.get("/", getMedia);
 router.get("/:id", getMediaById);
-router.post("/", createMedia); // Should handle file upload
-router.delete("/:id", deleteMedia);
+router.post("/", authenticate, requireAdmin, createMedia);
+router.delete("/:id", authenticate, requireAdmin, deleteMedia);
 
 export default router;

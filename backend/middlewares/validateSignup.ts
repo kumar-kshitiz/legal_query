@@ -5,6 +5,7 @@ export const validateSignup = (req: Request, res: Response, next: NextFunction):
 
   if (!fullName || !email || !password) {
     res.status(400).json({ message: "All fields are required!" });
+    return;
   }
 
   // if (password !== confirmPassword) {

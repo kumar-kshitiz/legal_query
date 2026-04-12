@@ -5,6 +5,7 @@ export const validateSignin = (req: Request, res: Response, next: NextFunction):
 
   if (!email || !password) {
     res.status(400).json({ message: "All fields are required" });
+    return;
   }
 
   next();

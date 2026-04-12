@@ -87,29 +87,33 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     const headers = [
       'Date',
       'User Name',
-      'Email', 
+      'Email',
       'Category',
       'Subject',
       'Description',
+      'Urgency',
       'Status',
-      
+      'Age',
+      'Gender',
+      'City',
     ];
+
+    const escapeCSV = (val: string) => `"${(val || '').replace(/"/g, '""')}"`;
 
     const csvContent = [
       headers.join(','),
       ...data.map(query => [
-        query.createdAt ? new Date(query.createdAt).toLocaleDateString() : '',
-        `"${query.fullName || ''}"`,
-        `"${query.email || ''}"`,
-        `"${query.issueCategory || ''}"`,
-        `"${query.subject || ''}"`,
-        `"${(query.question || '').replace(/"/g, '""')}"`,
-        `"${query.urgencyLevel || ''}"`,
-        `"${query.status || ''}"`,
-        `"${query.age || ''}"`,
-        `"${query.gender || ''}"`,
-        `"${query.city || ''}"`,
-        `"${(query.status || '').replace(/"/g, '""')}"`,
+        escapeCSV(query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ''),
+        escapeCSV(query.fullName || ''),
+        escapeCSV(query.email || ''),
+        escapeCSV(query.issueCategory || ''),
+        escapeCSV(query.subject || ''),
+        escapeCSV(query.question || ''),
+        escapeCSV(query.urgencyLevel || ''),
+        escapeCSV(query.status || ''),
+        escapeCSV(String(query.age || '')),
+        escapeCSV(query.gender || ''),
+        escapeCSV(query.city || ''),
       ].join(','))
     ].join('\n');
 
@@ -581,7 +585,7 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                         {query.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="py-2 lg:py-4 text-xs lonClick={() => {}}g:text-sm">
+                    <TableCell className="py-2 lg:py-4 text-xs lg:text-sm">
                       {query.createdAt ? new Date(query.createdAt).toLocaleDateString() : ""}
                     </TableCell>
                     <TableCell className="py-2 lg:py-4">

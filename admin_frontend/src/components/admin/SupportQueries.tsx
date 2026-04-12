@@ -60,6 +60,12 @@ const SupportQueries = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [searchParams] = useSearchParams();
   const queryIdFromURL = searchParams.get("queryId");
+  const activeQueryRef = useRef<Query | null>(null);
+
+  // Keep ref in sync with state
+  useEffect(() => {
+    activeQueryRef.current = activeQuery;
+  }, [activeQuery]);
 
   useEffect(() => {
     socket.connect();
@@ -67,7 +73,7 @@ const SupportQueries = () => {
 
     socket.on("receive_message", (raw: any) => {
       const msg = normalizeMessage(raw);
-      if (msg.queryId !== activeQuery?._id) return;
+      if (msg.queryId !== activeQueryRef.current?._id) return;
 
       setMessages((prev) =>
         prev.some((m) => m._id === msg._id) ? prev : [...prev, msg]
@@ -83,7 +89,7 @@ const SupportQueries = () => {
       socket.off("chat_history");
       socket.disconnect();
     };
-  }, [activeQuery?._id]);
+  }, []);
 
   useEffect(() => {
     const loadQueries = async () => {

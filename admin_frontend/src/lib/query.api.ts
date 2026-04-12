@@ -78,7 +78,7 @@ export const answerQuery = async (
   id: string,
   answer: string
 ): Promise<Query> => {
-  const { data } = await api.post<Query>(`queries/${id}/answer`, { answer });
+  const { data } = await api.post<Query>(`/queries/${id}/answer`, { answer });
   return data;
 };
 

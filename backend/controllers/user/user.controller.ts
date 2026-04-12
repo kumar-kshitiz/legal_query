@@ -19,7 +19,7 @@ export const getUsers = async (req: Request, res: Response) => {
 export const getUserById = async (req: Request, res: Response) => {
   try {
     const user = await User.findById(req.params.id).select("-password");
-    if (!user)  res.status(404).json({ error: "User not found" });
+    if (!user) return res.status(404).json({ error: "User not found" });
 
     res.json(user);
   } catch (err) {
@@ -55,7 +55,7 @@ export const createUser = async (req: Request, res: Response) => {
     const { fullName, email, phone, password, role, status } = req.body;
 
     const existingUser = await User.findOne({ email });
-    if (existingUser)  res.status(400).json({ error: "Email already exists" });
+    if (existingUser) return res.status(400).json({ error: "Email already exists" });
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
     const user = new User({
@@ -123,7 +123,7 @@ export const updateUser = async (req: any, res: Response) => {
 export const deleteUser = async (req: Request, res: Response) => {
   try {
     const deletedUser = await User.findByIdAndDelete(req.params.id);
-    if (!deletedUser)  res.status(404).json({ error: "User not found" });
+    if (!deletedUser) return res.status(404).json({ error: "User not found" });
 
     res.json({ message: "User deleted" });
   } catch (err) {
