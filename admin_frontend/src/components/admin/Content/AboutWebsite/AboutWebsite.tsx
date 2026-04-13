@@ -13,6 +13,7 @@ import {
 
 import { Plus, Edit, Trash2 } from "lucide-react";
 import api from "@/config/api";
+import { useToast } from "@/components/ui/use-toast";
 
 type About = {
   _id?: string;
@@ -22,6 +23,7 @@ type About = {
 };
 
 export default function AboutSection() {
+  const { toast } = useToast();
   const [about, setAbout] = useState<About | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -83,7 +85,7 @@ export default function AboutSection() {
       setIsEditing(false);
     } catch (err: any) {
       if (err.response?.status === 401 || err.response?.status === 403) {
-        alert("Unauthorized. Please login as admin again.");
+        toast({ title: "Unauthorized. Please login as admin again.", variant: "destructive" });
       } else {
         console.error("Failed to save About section:", err);
       }
