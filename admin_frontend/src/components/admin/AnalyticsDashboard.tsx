@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios"; 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from "recharts";
 import { TrendingUp, Users, MessageSquare, Download } from "lucide-react";
-import { AnalyticsData } from "../../lib/types"; // Import types from the new file
+import { AnalyticsData } from "../../lib/analytics";
 import api from "@/config/api";
 
 const AnalyticsDashboard = () => {

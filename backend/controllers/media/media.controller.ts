@@ -1,11 +1,15 @@
 import Media from "../../models/media.model";
 import { Request, Response } from "express";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const getMedia = async (req: Request, res: Response) => {
   try {
     const { search } = req.query;
     let filter: any = {};
-    if (search) filter.filename = { $regex: search, $options: "i" };
+    if (search) filter.filename = { $regex: escapeRegex(search as string), $options: "i" };
     const media = await Media.find(filter);
     res.json(media);
   } catch (err) {

@@ -1,12 +1,16 @@
 import Article from "../../models/article.model";
 import { Request, Response } from "express";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const getArticles = async (req: Request, res: Response) => {
   try {
     const { status, search } = req.query;
     let filter: any = {};
     if (status && status !== "all") filter.status = status;
-    if (search) filter.title = { $regex: search, $options: "i" };
+    if (search) filter.title = { $regex: escapeRegex(search as string), $options: "i" };
     const articles = await Article.find(filter);
     res.json(articles);
   } catch (err) {

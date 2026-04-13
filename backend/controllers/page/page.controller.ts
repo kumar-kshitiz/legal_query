@@ -1,11 +1,15 @@
 import Page from "../../models/page.model";
 import { Request, Response } from "express";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const getPages = async (req: Request, res: Response) => {
   try {
     const { search } = req.query;
     let filter: any = {};
-    if (search) filter.title = { $regex: search, $options: "i" };
+    if (search) filter.title = { $regex: escapeRegex(search as string), $options: "i" };
     const pages = await Page.find(filter);
     res.json(pages);
   } catch (err) {

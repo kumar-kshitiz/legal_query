@@ -1,14 +1,18 @@
 import FAQ from "../../models/faq.model";
 import { Request, Response } from "express";
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export const getFAQs = async (req: Request, res: Response) => {
   try {
     const { status, search, category } = req.query;
     let filter: any = {};
-    
+
     if (status && status !== "all") filter.status = status;
     if (category) filter.category = category;
-    if (search) filter.question = { $regex: search, $options: "i" };
+    if (search) filter.question = { $regex: escapeRegex(search as string), $options: "i" };
     
     const faqs = await FAQ.find(filter).sort({ createdAt: -1 });
     res.json(faqs);

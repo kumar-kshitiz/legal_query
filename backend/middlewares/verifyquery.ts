@@ -25,6 +25,7 @@ const nullChecks = (req: Request, res: Response, next: NextFunction): void => {
     !status
   ) {
     res.status(400).send("All fields are required.");
+    return;
   }
 
   next();
