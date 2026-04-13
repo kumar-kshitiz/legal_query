@@ -7,24 +7,59 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// GET /api/query
+function buildQueryFilter(query: any) {
+  const { status, issueCategory, state, city, search } = query;
+  let filter: any = {};
+
+  if (status && status !== "all") filter.status = status;
+  if (issueCategory && issueCategory !== "all") filter.issueCategory = issueCategory;
+  if (state) filter.state = { $regex: escapeRegex(state as string), $options: "i" };
+  if (city) filter.city = { $regex: escapeRegex(city as string), $options: "i" };
+  if (search) {
+    const safeSearch = escapeRegex(search as string);
+    filter.$or = [
+      { fullName: { $regex: safeSearch, $options: "i" } },
+      { subject: { $regex: safeSearch, $options: "i" } },
+    ];
+  }
+
+  return filter;
+}
+
+// GET /api/queries
 export const getQueries = async (req: Request, res: Response) => {
   try {
-    const { status, issueCategory, state, city, search } = req.query;
-    let filter: any = {};
+    const filter = buildQueryFilter(req.query);
+    const page = Math.max(1, parseInt(req.query.page as string) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 15));
+    const skip = (page - 1) * limit;
 
-    if (status && status !== "all") filter.status = status;
-    if (issueCategory && issueCategory !== "all") filter.issueCategory = issueCategory;
-    if (state) filter.state = { $regex: escapeRegex(state as string), $options: "i" };
-    if (city) filter.city = { $regex: escapeRegex(city as string), $options: "i" };
-    if (search) {
-      const safeSearch = escapeRegex(search as string);
-      filter.$or = [
-        { fullName: { $regex: safeSearch, $options: "i" } },
-        { subject: { $regex: safeSearch, $options: "i" } },
-      ];
-    }
+    const [queries, total] = await Promise.all([
+      Query.find(filter)
+        .populate("userId", "fullName email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Query.countDocuments(filter),
+    ]);
 
+    res.json({
+      queries,
+      total,
+      page,
+      hasMore: page * limit < total,
+    });
+  } catch (err) {
+    console.error("getQueries error:", err);
+    res.status(500).json({ message: "Failed to fetch queries" });
+  }
+};
+
+// GET /api/queries/export
+export const exportQueries = async (req: Request, res: Response) => {
+  try {
+    const filter = buildQueryFilter(req.query);
     const queries = await Query.find(filter)
       .populate("userId", "fullName email")
       .sort({ createdAt: -1 })
@@ -32,8 +67,8 @@ export const getQueries = async (req: Request, res: Response) => {
 
     res.json(queries);
   } catch (err) {
-    console.error("getQueries error:", err);
-    res.status(500).json({ message: "Failed to fetch queries" });
+    console.error("exportQueries error:", err);
+    res.status(500).json({ message: "Failed to export queries" });
   }
 };
 

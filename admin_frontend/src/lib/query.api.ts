@@ -22,6 +22,8 @@ export interface QueryFilters {
   state?: string;
   city?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface Query {
@@ -43,14 +45,34 @@ export interface Query {
   updatedAt?: string;
 }
 
-export const fetchQueries = async (filters?: QueryFilters): Promise<Query[]> => {
+export interface PaginatedQueries {
+  queries: Query[];
+  total: number;
+  page: number;
+  hasMore: boolean;
+}
+
+export const fetchQueries = async (filters?: QueryFilters): Promise<PaginatedQueries> => {
   const params: Record<string, string> = {};
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value && value !== "all") params[key] = value;
+      if (value !== undefined && value !== null && value !== "" && value !== "all") {
+        params[key] = String(value);
+      }
     });
   }
-  const { data } = await api.get<Query[]>("/queries", { params });
+  const { data } = await api.get<PaginatedQueries>("/queries", { params });
+  return data;
+};
+
+export const exportQueries = async (filters?: Omit<QueryFilters, "page" | "limit">): Promise<Query[]> => {
+  const params: Record<string, string> = {};
+  if (filters) {
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value && value !== "all") params[key] = String(value);
+    });
+  }
+  const { data } = await api.get<Query[]>("/queries/export", { params });
   return data;
 };
 

@@ -8,7 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Download, Eye, Edit, Trash2, ChevronDown, MessageSquare, MapPin, Building2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Download, Eye, Edit, Trash2, ChevronDown, MessageSquare, MapPin, Building2, Loader2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   fetchQueries,
+  exportQueries,
   fetchQuery,
   updateQuery,
   deleteQuery,
@@ -41,7 +43,14 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const [cityFilter, setCityFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState<Query | null>(null);
   const [queries, setQueries] = useState<Query[]>([]);
-  
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const LIMIT = 15;
+
   const [statusEdit, setStatusEdit] = useState<QueryStatus>("pending");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
@@ -50,18 +59,44 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   const navigate = useNavigate();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const loadQueries = useCallback(() => {
+  const buildFilters = useCallback(() => {
     const filters: Record<string, string> = {};
     if (statusFilter !== "all") filters.status = statusFilter;
     if (categoryFilter !== "all") filters.issueCategory = categoryFilter;
     if (stateFilter.trim()) filters.state = stateFilter.trim();
     if (cityFilter.trim()) filters.city = cityFilter.trim();
     if (searchTerm.trim()) filters.search = searchTerm.trim();
+    return filters;
+  }, [statusFilter, categoryFilter, stateFilter, cityFilter, searchTerm]);
 
-    fetchQueries(filters)
-      .then(setQueries)
-      .catch(() => toast({ title: "Failed to fetch queries", variant: "destructive" }));
-  }, [statusFilter, categoryFilter, stateFilter, cityFilter, searchTerm, toast]);
+  const loadQueries = useCallback(() => {
+    setLoading(true);
+    setPage(1);
+
+    fetchQueries({ ...buildFilters(), page: 1, limit: LIMIT })
+      .then((res) => {
+        setQueries(res.queries);
+        setTotal(res.total);
+        setHasMore(res.hasMore);
+        setPage(1);
+      })
+      .catch(() => toast({ title: "Failed to fetch queries", variant: "destructive" }))
+      .finally(() => setLoading(false));
+  }, [buildFilters, toast]);
+
+  const loadMore = useCallback(() => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+
+    fetchQueries({ ...buildFilters(), page: nextPage, limit: LIMIT })
+      .then((res) => {
+        setQueries((prev) => [...prev, ...res.queries]);
+        setHasMore(res.hasMore);
+        setPage(nextPage);
+      })
+      .catch(() => toast({ title: "Failed to load more queries", variant: "destructive" }))
+      .finally(() => setLoadingMore(false));
+  }, [page, buildFilters, toast]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -70,13 +105,13 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
   }, [loadQueries]);
 
   // Export logic
-  const getFilteredQueriesByDateRange = (days?: number) => {
-    if (!days) return filteredQueries; // "All" option
-    
+  const getFilteredQueriesByDateRange = (allData: Query[], days?: number) => {
+    if (!days) return allData;
+
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
-    
-    return filteredQueries.filter(query => {
+
+    return allData.filter(query => {
       if (!query.createdAt) return false;
       const queryDate = new Date(query.createdAt);
       return queryDate >= startDate;
@@ -130,41 +165,47 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
     toast({ title: `Export completed: ${filename}`, variant: "default" });
   };
 
-  const handleExport = (period: string) => {
-    let data: Query[];
-    let filename: string;
+  const handleExport = async (period: string) => {
     const timestamp = new Date().toISOString().split('T')[0];
 
-    switch (period) {
-      case 'today':
-        data = getFilteredQueriesByDateRange(1);
-        filename = `queries_today_${timestamp}.csv`;
-        break;
-      case 'lastMonth':
-        data = getFilteredQueriesByDateRange(30);
-        filename = `queries_last_month_${timestamp}.csv`;
-        break;
-      case 'last3Months':
-        data = getFilteredQueriesByDateRange(90);
-        filename = `queries_last_3_months_${timestamp}.csv`;
-        break;
-      case 'last6Months':
-        data = getFilteredQueriesByDateRange(180);
-        filename = `queries_last_6_months_${timestamp}.csv`;
-        break;
-      case 'all':
-      default:
-        data = filteredQueries;
-        filename = `queries_all_${timestamp}.csv`;
-        break;
-    }
+    try {
+      const allData = await exportQueries(buildFilters());
+      let data: Query[];
+      let filename: string;
 
-    if (data.length === 0) {
-      toast({ title: "No data to export for selected period", variant: "destructive" });
-      return;
-    }
+      switch (period) {
+        case 'today':
+          data = getFilteredQueriesByDateRange(allData, 1);
+          filename = `queries_today_${timestamp}.csv`;
+          break;
+        case 'lastMonth':
+          data = getFilteredQueriesByDateRange(allData, 30);
+          filename = `queries_last_month_${timestamp}.csv`;
+          break;
+        case 'last3Months':
+          data = getFilteredQueriesByDateRange(allData, 90);
+          filename = `queries_last_3_months_${timestamp}.csv`;
+          break;
+        case 'last6Months':
+          data = getFilteredQueriesByDateRange(allData, 180);
+          filename = `queries_last_6_months_${timestamp}.csv`;
+          break;
+        case 'all':
+        default:
+          data = allData;
+          filename = `queries_all_${timestamp}.csv`;
+          break;
+      }
 
-    exportToCSV(data, filename);
+      if (data.length === 0) {
+        toast({ title: "No data to export for selected period", variant: "destructive" });
+        return;
+      }
+
+      exportToCSV(data, filename);
+    } catch {
+      toast({ title: "Failed to export queries", variant: "destructive" });
+    }
   };
 
   const filteredQueries = queries;
@@ -488,13 +529,39 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
       </Card>
       <Card>
         <CardHeader className="pb-2 sm:pb-3 lg:pb-6">
-          <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Legal Queries ({filteredQueries.length})</CardTitle>
-          <CardDescription className="text-xs sm:text-sm lg:text-base">Manage all incoming legal queries from users</CardDescription>
+          <CardTitle className="text-sm sm:text-base lg:text-lg xl:text-xl">Legal Queries ({total})</CardTitle>
+          <CardDescription className="text-xs sm:text-sm lg:text-base">
+            {loading ? "Loading queries..." : `Showing ${queries.length} of ${total} queries`}
+          </CardDescription>
         </CardHeader>
         <CardContent className="px-2 sm:px-3 lg:px-6">
           {/* Mobile Card View */}
           <div className="block lg:hidden space-y-2 sm:space-y-3">
-            {filteredQueries.map((query) => (
+            {loading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <Card key={`skel-m-${i}`} className="p-3 sm:p-4">
+                  <div className="space-y-2 sm:space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-24" />
+                        <Skeleton className="h-4 w-40 mt-1" />
+                      </div>
+                      <div className="flex gap-1 ml-2">
+                        <Skeleton className="h-7 w-7 rounded-md" />
+                        <Skeleton className="h-7 w-7 rounded-md" />
+                        <Skeleton className="h-7 w-7 rounded-md" />
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                    <Skeleton className="h-3 w-28" />
+                  </div>
+                </Card>
+              ))
+            ) : filteredQueries.map((query) => (
               <Card key={query._id} className="p-3 sm:p-4">
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex justify-between items-start">
@@ -558,6 +625,20 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                 </div>
               </Card>
             ))}
+            {loadingMore && (
+              Array.from({ length: 3 }).map((_, i) => (
+                <Card key={`skel-mm-${i}`} className="p-3 sm:p-4">
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                    <div className="flex gap-1">
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                  </div>
+                </Card>
+              ))
+            )}
           </div>
           {/* Desktop Table View */}
           <div className="hidden lg:block">
@@ -573,7 +654,35 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredQueries.map((query) => (
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={`skel-d-${i}`}>
+                      <TableCell className="py-2 lg:py-4">
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-3 w-36 mt-1" />
+                      </TableCell>
+                      <TableCell className="py-2 lg:py-4">
+                        <Skeleton className="h-5 w-20 rounded-full" />
+                      </TableCell>
+                      <TableCell className="py-2 lg:py-4">
+                        <Skeleton className="h-4 w-40" />
+                      </TableCell>
+                      <TableCell className="py-2 lg:py-4">
+                        <Skeleton className="h-5 w-16 rounded-full" />
+                      </TableCell>
+                      <TableCell className="py-2 lg:py-4">
+                        <Skeleton className="h-4 w-20" />
+                      </TableCell>
+                      <TableCell className="py-2 lg:py-4">
+                        <div className="flex space-x-1 lg:space-x-2">
+                          <Skeleton className="h-7 w-7 rounded-md" />
+                          <Skeleton className="h-7 w-7 rounded-md" />
+                          <Skeleton className="h-7 w-7 rounded-md" />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : filteredQueries.map((query) => (
                   <TableRow key={query._id}>
                     <TableCell className="py-2 lg:py-4">
                       <div>
@@ -639,9 +748,42 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
                     </TableCell>
                   </TableRow>
                 ))}
+                {loadingMore && (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <TableRow key={`skel-dm-${i}`}>
+                      <TableCell className="py-2 lg:py-4"><Skeleton className="h-4 w-28" /><Skeleton className="h-3 w-36 mt-1" /></TableCell>
+                      <TableCell className="py-2 lg:py-4"><Skeleton className="h-5 w-20 rounded-full" /></TableCell>
+                      <TableCell className="py-2 lg:py-4"><Skeleton className="h-4 w-40" /></TableCell>
+                      <TableCell className="py-2 lg:py-4"><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
+                      <TableCell className="py-2 lg:py-4"><Skeleton className="h-4 w-20" /></TableCell>
+                      <TableCell className="py-2 lg:py-4"><div className="flex space-x-1"><Skeleton className="h-7 w-7 rounded-md" /><Skeleton className="h-7 w-7 rounded-md" /><Skeleton className="h-7 w-7 rounded-md" /></div></TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>
+
+          {/* Load More */}
+          {hasMore && !loading && (
+            <div className="flex justify-center pt-4 pb-2">
+              <Button
+                variant="outline"
+                className="w-full sm:w-auto h-8 sm:h-9 lg:h-10 text-xs sm:text-sm px-4 sm:px-6"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? (
+                  <>
+                    <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 mr-2 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  `Load More (${total - queries.length} remaining)`
+                )}
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
