@@ -93,8 +93,12 @@ const SupportQueries = () => {
 
   useEffect(() => {
     const loadQueries = async () => {
-      const res = await api.get("/queries");
-      setQueries(res.data);
+      try {
+        const res = await api.get("/queries");
+        setQueries(res.data);
+      } catch (err) {
+        console.error("Failed to load queries:", err);
+      }
     };
     loadQueries();
   }, []);

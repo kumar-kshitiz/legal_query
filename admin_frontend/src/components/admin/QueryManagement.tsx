@@ -363,7 +363,12 @@ const QueryManagement = ({ onReplyClick }: QueryManagementProps) => {
               <SelectTrigger className="mt-1 h-8 text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
-              
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="in progress">In Progress</SelectItem>
+                <SelectItem value="answered">Answered</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
             </Select>
           </div>
         

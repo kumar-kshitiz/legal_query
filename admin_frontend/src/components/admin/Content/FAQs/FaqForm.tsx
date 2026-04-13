@@ -80,7 +80,7 @@ export default function FaqForm({ initial, onSave, onCancel }: FaqFormProps) {
           <Select
             value={status}
             onValueChange={(v) =>
-              setStatus(v as "published" | "review")
+              setStatus(v as "published" | "draft" | "review")
             }
           >
             <SelectTrigger>
